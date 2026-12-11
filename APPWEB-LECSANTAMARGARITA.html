@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ministerio de Lectores</title>
+<meta name="theme-color" content="#2E7D32">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{--c:#2E7D32;--d:#1b4d1e;--l:#e3f0e4;--bg:#f2f8f2;--m:#a8d0aa;--scene:none}
+*{box-sizing:border-box}
+body{font-family:'Nunito Sans',system-ui,sans-serif;font-size:18px;line-height:1.6;background:var(--bg);background-image:linear-gradient(rgba(248,251,247,.08),rgba(248,251,247,.2)),var(--scene);background-size:cover;background-position:center 50%;background-repeat:no-repeat;background-attachment:fixed;color:#25221e;padding-bottom:104px;transition:background .5s}
+h1,h2,h3,.big{font-family:'Cormorant Garamond',Georgia,serif}
+h2{color:var(--d);font-weight:700;font-size:28px;line-height:1.15;margin-bottom:6px}h3{font-weight:700;font-size:22px;color:var(--d);line-height:1.2}
+.card{background:rgba(255,255,255,.76);border:1px solid var(--m);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 10px 28px -18px var(--d);backdrop-filter:blur(6px)}
+.btn{background:linear-gradient(135deg,var(--c),var(--d));color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-height:48px;margin:4px 6px 4px 0;box-shadow:0 3px 8px -3px var(--d)}
+.btn.o{background:rgba(255,255,255,.88);color:var(--d);border:2px solid var(--c);box-shadow:none}
+.btn.s{min-height:38px;padding:4px 14px;font-size:15px}
+.inp{width:100%;border:1.5px solid var(--m);border-radius:12px;padding:10px 12px;margin:4px 0;background:rgba(255,255,255,.9);font-size:17px}
+.inp:focus,.gl:focus,button:focus-visible{outline:3px solid var(--m);outline-offset:1px}
+.bd{display:inline-block;border-radius:99px;padding:1px 11px;font-size:14px;font-weight:700;color:#fff;background:#666;white-space:nowrap}
+header{background:linear-gradient(135deg,var(--d),var(--c));color:#fff;padding:14px 16px 20px;padding-top:calc(14px + env(safe-area-inset-top,0));border-radius:0 0 28px 28px;box-shadow:0 10px 24px -14px var(--d);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 28v64M38 50h44' stroke='white' stroke-opacity='.07' stroke-width='7'/%3E%3C/svg%3E"),linear-gradient(135deg,var(--d),var(--c))}
+header h1{font-size:32px;font-weight:700;line-height:1.1;margin-top:4px}.sub{opacity:.85;font-size:16px}
+.chip{display:inline-block;background:#fff3;border:1px solid #fff6;border-radius:99px;padding:0 12px;font-size:14px;font-weight:700}
+.chip2{display:inline-block;background:var(--l);color:var(--d);border-radius:99px;padding:0 12px;font-size:14px;font-weight:700}
+.gl{background:#ffffff2e;border:1px solid #fff6;color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;max-width:100%}.gl option{color:#222}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0));max-width:540px;margin:auto;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid var(--m);border-radius:22px;box-shadow:0 10px 30px -8px #0005;display:flex;padding:6px;gap:2px;z-index:20}
+nav button{flex:1;padding:6px 0 4px;font-size:12px;line-height:1.15;color:#6b6358;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--l);color:var(--d);font-weight:700}
+.av{width:84px;height:84px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--c),var(--d));color:#fff;display:flex;align-items:center;justify-content:center;font:700 36px 'Cormorant Garamond',serif;flex:none;border:3px solid var(--m)}
+.big{font-size:34px;font-weight:700;color:var(--d);line-height:1}
+.w{max-width:720px;margin:0 auto;padding:0 14px}
+.rs{border-left:4px solid var(--c);padding-left:14px;margin:24px 0}.cite{color:var(--d);font-style:italic;margin-bottom:6px}
+.rt{font-family:'Lora',Georgia,serif}.ant{background:var(--l);border-radius:12px;padding:10px 14px;font-weight:600;color:var(--d);font-family:'Lora',serif;margin:8px 0}
+details summary{cursor:pointer}
+#vw{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:14px;z-index:50;overflow:auto}
+#vw .box{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:18px;padding:16px;width:100%;max-width:560px}
+.hoy{display:block;text-align:left;margin-top:8px;background:#ffffff26;border:1px solid #fff5;border-radius:12px;padding:4px 12px;font-size:16px}
+.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-size:17px;line-height:1.1;min-height:44px}
+.cd i{display:block;width:8px;height:8px;border-radius:50%;margin-top:3px}
+.cd.sel{background:var(--l);outline:2px solid var(--c)}.cd.tod{box-shadow:inset 0 0 0 2px var(--d)}
+.logo-frame{position:relative;isolation:isolate;display:grid;place-items:center;width:128px;height:128px;flex:none;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,#3D1458 50%,var(--c) 50%);box-shadow:0 5px 16px #0007}
+.logo-frame[hidden]{display:none}
+.logo-frame:before{content:'';position:absolute;inset:0 50% 0 0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 7v34M12 19h24' stroke='white' stroke-opacity='.28' stroke-width='3'/%3E%3C/svg%3E");background-size:48px 48px}
+.logo{width:100%;height:100%;object-fit:contain;background:transparent;border:0;border-radius:0;padding:8px;flex:none;box-shadow:none;mix-blend-mode:normal;position:relative;z-index:1}
+.logo-frame.preview{width:84px;height:84px;border-radius:14px}
+.brand-note{font-size:14px;opacity:.78;margin-top:4px}
+@media(max-width:520px){.logo-frame{width:96px;height:96px;border-radius:16px}.logo-frame.preview{width:68px;height:68px}.logo{padding:6px}}
+#ts{position:fixed;left:50%;bottom:112px;transform:translate(-50%,16px);background:#26221d;color:#fff;padding:10px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center;font-size:16px;box-shadow:0 6px 18px #0006}
+#ts.show{opacity:1;transform:translate(-50%,0)}
+.cnt{background:var(--l);border-radius:14px;padding:8px 2px;color:var(--d);font-size:14px;line-height:1.2}.cnt:active{outline:2px solid var(--c)}
+</style></head>
+<body>
+<header><div class="w">
+<div class="flex justify-between items-start gap-3"><div class="flex items-center gap-3"><div id="logoframe" class="logo-frame" hidden><img id="logo" class="logo" alt="Logo de la parroquia" hidden></div><div><div id="seas" class="chip"></div><h1 id="par"></h1><div class="sub">Ministerio de Lectores</div><button id="hoy" class="hoy" onclick="go(3)"></button></div></div><button class="gl" onclick="fbModal()" id="fbb">Conectar Firebase</button></div>
+<div class="flex flex-wrap gap-2 mt-3"><select class="gl" id="lit" onchange="S.lit=this.value;save()" aria-label="Tiempo litúrgico"></select>
+<select class="gl" id="who" onchange="me=this.value;ls('me',me);render()" aria-label="¿Quién eres?"></select>
+<button class="gl" onclick="coordBtn()" id="cb"></button></div></div></header>
+<main id="main" class="w"></main>
+<nav id="nav"></nav>
+<div id="vw" onclick="if(event.target==this)this.style.display='none'"><div class="box" id="vb"></div></div>
+<script>
+let noLS=0;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){noLS=1}
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){noLS=1}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIT={ord:['Tiempo Ordinario','#2E7D32'],adv:['Adviento / Cuaresma','#6A1B9A'],pas:['Pascua / Navidad','#B8860B'],pen:['Pentecostés / Mártires','#C62828']};
+const ROLES={mon:'Moniciones',l1:'1.ª Lectura',sal:'Salmo',l2:'2.ª Lectura',of:'Oración de los Fieles'};
+const BC={'Leyó':'#2E7D32','Pidió cambio':'#d97706','Faltó':'#C62828','Cubrió':'#1565C0','Confirmado':'#2E7D32','Pendiente':'#888','Busca Reemplazo':'#d97706'};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const sun=k=>{const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7)+7*k);return ymd(d)};
+const today=ymd(new Date());
+const MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function pf(t,m){flt=t;yr=new Date().getFullYear();mon=m;render();setTimeout(()=>{const e=document.getElementById('hist');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth'})},60)}
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fdF=d=>{const t=new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',','');return t[0].toUpperCase()+t.slice(1)};
+const fdS=d=>new Date(d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+const bd=t=>`<span class="bd" style="background:${BC[t]||'#666'}">${esc(t)}</span>`;
+let S,me=ls('me'),mon=0,coord=false,tab=0,yr=new Date().getFullYear(),flt='Todos',fs=20,rdD=null,fb=null,fbUser=null,fbReady=false,fbError=false,remoteSnapshot=null,ed={};
+
+function seed(){
+ return{parish:'Parroquia San José Obrero',lit:'auto',pin:'1234',readers:{},masses:{},logs:{},
+  mons:{},rds:{},srcName:'Id y Enseñad',srcUrl:'',sceneImages:{}};
+}
+const norm=v=>{['readers','masses','logs','mons','rds'].forEach(k=>v[k]=v[k]||{});for(const m of Object.values(v.masses)){m.roles=m.roles||{};m.st=m.st||{}}v.pin=v.pin||'1234';v.lit=v.lit||'auto';v.parish=v.parish||'Mi Parroquia';v.srcName=v.srcName||'Id y Enseñad';v.srcUrl=v.srcUrl||'';v.logo=v.logo||'';v.logoClear=!!v.logoClear;v.sceneImages=v.sceneImages||{};return v};
+function clearDemoData(v){
+ if(!v||typeof v!='object')return seed();
+ const demo={r1:'María Fernanda López',r2:'José Luis Ramírez',r3:'Carmen Rosa Aguilar',r4:'Andrés Castillo',r5:'Lucía Hernández'};
+ const ids=Object.entries(demo).filter(([id,name])=>v.readers&&v.readers[id]&&v.readers[id].name==name).map(([id])=>id);
+ if(!ids.length)return norm(v);
+ ids.forEach(id=>delete v.readers[id]);
+ Object.assign(v,{masses:{},logs:{},mons:{},rds:{}});
+ v=norm(v);ls('data',JSON.stringify(v));ls('me','');return v;
+}
+try{S=clearDemoData(JSON.parse(ls('data')))}catch(e){S=seed()}
+function restoreData(){const raw=remoteSnapshot||ls('data');S=raw?norm(JSON.parse(raw)):seed();ls('data',JSON.stringify(S));render()}
+function save(m){
+ if(fb&&!coord){restoreData();return toast('Solo el coordinador autenticado puede guardar cambios.')}
+ const raw=JSON.stringify(S);ls('data',raw);render();
+ if(fb)fb.set(fb.ref,S).then(()=>{remoteSnapshot=raw}).catch(e=>{restoreData();toast('Firebase rechazó el cambio: '+e.message)});
+ const t=(m||'')+(noLS&&!fb?' (Aviso: este navegador no guarda datos; conecta Firebase)':'');if(t.trim())toast(t.trim())}
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const rn=id=>S.readers[id]?.name||'—';
+const logsOf=id=>Object.entries(S.logs).filter(([,l])=>l.rid==id).map(([i,l])=>({...l,i}));
+const cnt=(id,p)=>Object.values(S.logs).filter(l=>l.rid==id&&(l.type=='Leyó'||l.type=='Cubrió')&&l.date.startsWith(p)).length;
+const cT=(id,t)=>Object.values(S.logs).filter(l=>l.rid==id&&l.type==t&&l.date.startsWith(String(new Date().getFullYear()))).length;
+const mList=()=>Object.entries(S.masses).map(([i,m])=>({...m,i})).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const up=()=>mList().filter(m=>m.date>=today);
+const av=(r,s)=>r.photo?`<img class="av" style="${s||''}" src="${r.photo}" alt="">`:`<div class="av" style="${s||''}">${esc(r.name[0])}</div>`;
+const comp=f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.6))};i.src=u});
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k==sel?'selected':''}>${esc(v)}</option>`).join('');
+const rOpts=sel=>`<option value="">— elegir —</option>`+Object.entries(S.readers).map(([k,r])=>`<option value="${k}" ${k==sel?'selected':''}>${esc(r.name)}</option>`).join('');
+const V=id=>document.getElementById(id).value;
+function modal(h){$('#vb').innerHTML=h;$('#vw').style.display='flex'}
+const closeM=()=>$('#vw').style.display='none';
+function toast(m){let t=$('#ts');if(!t){t=document.createElement('div');t.id='ts';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3200)}
+function ask(title,fields,cb,ok){modal(`<h3>${title}</h3>`+fields.map(f=>`<label for="q_${f.id}">${f.l}</label>`+(f.t=='area'?`<textarea id="q_${f.id}" class="inp" rows="3" placeholder="${esc(f.ph||'')}" ${f.max?`maxlength="${f.max}"`:''}></textarea>`:`<input id="q_${f.id}" class="inp" type="${f.t||'text'}" ${f.m?`inputmode="${f.m}"`:''}>`)).join('')+`<button class="btn" id="qok">${ok||'Aceptar'}</button><button class="btn o" onclick="closeM()">Cancelar</button>`);
+ $('#qok').onclick=()=>{const v={};fields.forEach(f=>v[f.id]=$('#q_'+f.id).value);if(cb(v)!==false)closeM()};$('#vb').onkeydown=e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT')$('#qok').click()};setTimeout(()=>{const i=$('#q_'+fields[0].id);i&&i.focus()},60)}
+function sure(msg,cb){modal(`<p>${msg}</p><button class="btn" id="qok">Sí, continuar</button><button class="btn o" onclick="closeM()">Cancelar</button>`);$('#qok').onclick=()=>{closeM();cb()}}
+function logoData(img){const k=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),p=im.data,seen=new Uint8Array(c.width*c.height),stack=[],add=i=>{if(!seen[i]){seen[i]=1;stack.push(i)}};
+ for(let xx=0;xx<c.width;xx++){add(xx);add((c.height-1)*c.width+xx)}for(let yy=0;yy<c.height;yy++){add(yy*c.width);add(yy*c.width+c.width-1)}
+ while(stack.length){const i=stack.pop(),j=i*4,a=p[j+3],r=p[j],g=p[j+1],b=p[j+2],white=Math.min(r,g,b)>232&&Math.max(r,g,b)-Math.min(r,g,b)<22;if(a&& !white)continue;if(a)p[j+3]=0;const xx=i%c.width,yy=(i-xx)/c.width;if(xx)add(i-1);if(xx<c.width-1)add(i+1);if(yy)add(i-c.width);if(yy<c.height-1)add(i+c.width)}
+ x.putImageData(im,0,0);return c.toDataURL('image/png')}
+const compLogo=f=>new Promise((resolve,reject)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{try{resolve(logoData(i))}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};i.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('No se pudo leer la imagen'))};i.src=u});
+const cleanStoredLogo=src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>{try{resolve(logoData(i))}catch(e){reject(e)}};i.onerror=()=>reject(new Error('No se pudo leer el logo guardado'));i.src=src});
+let logoMigration=false;
+async function migrateStoredLogo(){if(!S.logo||S.logoClear||logoMigration||fb&&!coord)return;logoMigration=true;const source=S.logo;try{const cleaned=await cleanStoredLogo(source);if(S.logo!==source||S.logoClear)return;S.logo=cleaned;S.logoClear=true;ls('data',JSON.stringify(S));render();if(fb){await fb.set(fb.ref,S);remoteSnapshot=JSON.stringify(S)}}catch(e){toast('No se pudo aclarar el logo: '+e.message)}finally{logoMigration=false;if(S.logo&&!S.logoClear&&S.logo!==source)migrateStoredLogo()}}
+async function upLogo(i){if(!i.files[0])return;try{S.logo=await compLogo(i.files[0]);S.logoClear=true;save('Logo actualizado')}catch(e){toast('No se pudo procesar el logo: '+e.message)}}
+function rmLogo(){S.logo='';save('Logo eliminado')}
+async function upScene(i,season){if(!i.files[0])return;S.sceneImages=S.sceneImages||{};S.sceneImages[season]=await compScene(i.files[0]);save('Imagen litúrgica actualizada')}
+function rmScene(season){S.sceneImages=S.sceneImages||{};delete S.sceneImages[season];save('Imagen litúrgica eliminada')}
+const compScene=f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.82))};i.onerror=()=>{URL.revokeObjectURL(u);r('')};i.src=u});
+function zoom(src){modal(`<img id="zi" src="${src}" style="width:100%;transition:transform .2s;transform-origin:top left" onclick="this.style.transform=this.style.transform=='scale(2.5)'?'scale(1)':'scale(2.5)'"><p class="text-sm">Toca la imagen para acercar o alejar.</p><button class="btn" onclick="closeM()">Cerrar</button>`);$('#vb').style.overflow='auto';$('#vb').style.maxHeight='90vh'}
+
+/* ---- Firebase ---- */
+const FIREBASE_CONFIG={apiKey:"AIzaSyDd-DGj5Asgtk36HYjhu0Jww-4po6SbIhw",authDomain:"app-lsantamarg.firebaseapp.com",databaseURL:"https://app-lsantamarg-default-rtdb.firebaseio.com",projectId:"app-lsantamarg",storageBucket:"app-lsantamarg.firebasestorage.app",messagingSenderId:"296236969909",appId:"1:296236969909:web:9256f9d2f113ba1b3d33fc",measurementId:"G-HHH10CLED2"};
+async function conn(cfg){try{
+ fbReady=false;fbError=false;
+ const [A,D,F]=await Promise.all([
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js'),
+  import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js')]);
+ const app=A.getApps().find(x=>x.options.projectId==cfg.projectId)||A.initializeApp(cfg,cfg.projectId);
+ const auth=F.getAuth(app),ref=D.ref(D.getDatabase(app),'ministerio');
+ fb={ref,set:D.set,get:D.get,update:D.update,auth,signIn:F.signInWithEmailAndPassword,signOut:F.signOut};
+ F.onAuthStateChanged(auth,user=>{fbUser=user;if(!user)coord=false;render()});
+ D.onValue(ref,s=>{
+  fbReady=true;fbError=false;const v=s.val();
+  if(v){S=norm(v);remoteSnapshot=JSON.stringify(S);ls('data',remoteSnapshot);render();migrateStoredLogo()}
+  else{remoteSnapshot=null;render()}
+ },e=>{fbReady=false;fbError=true;toast('No se pudo leer Firebase: '+e.message);render()});
+ ls('cfg',JSON.stringify(cfg));render();closeM();toast('Firebase conectado para lectura en tiempo real')}catch(e){fb=null;fbReady=false;fbError=true;render();toast('No se pudo conectar: '+e.message)}}
+function fbModal(){modal(`<h2>Conectar Firebase</h2><p class="text-sm">Pega el objeto <b>firebaseConfig</b> de tu proyecto (Realtime Database). Los datos se sincronizarán en tiempo real.</p><textarea id="fcf" class="inp" rows="7" placeholder='{ apiKey:"...", authDomain:"...", databaseURL:"https://...firebaseio.com", projectId:"...", appId:"..." }'></textarea><button class="btn" onclick="fbGo()">Conectar</button><button class="btn o" onclick="closeM()">Cancelar</button>`)}
+function fbGo(){try{let t=V('fcf');t=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);conn(Function('return '+t)())}catch(e){toast('Configuración no válida')}}
+
+/* ---- Sesión ---- */
+function coordBtn(){
+ if(coord){coord=false;if(tab==4)tab=0;render();if(fb&&fbUser)fb.signOut(fb.auth).catch(e=>toast('No se pudo cerrar sesión: '+e.message));return toast('Saliste del modo coordinador')}
+ if(!fb)return ask('Modo Coordinador',[{id:'p',l:'PIN',t:'password',m:'numeric'}],v=>{if(v.p==S.pin){coord=true;tab=4;render();toast('Modo coordinador activado')}else{toast('PIN incorrecto');return false}},'Entrar');
+ modal(`<h3>Acceso de coordinador</h3><label for="cpin">PIN de la app</label><input id="cpin" class="inp" type="password" inputmode="numeric"><label for="cemail">Correo de Firebase</label><input id="cemail" class="inp" type="email" autocomplete="username"><label for="cpass">Contraseña de Firebase</label><input id="cpass" class="inp" type="password" autocomplete="current-password"><button class="btn" id="clogin">Entrar</button><button class="btn o" onclick="closeM()">Cancelar</button>`);
+ $('#clogin').onclick=async()=>{
+  if(V('cpin')!=S.pin)return toast('PIN incorrecto');
+  try{
+   const credential=await fb.signIn(fb.auth,V('cemail'),V('cpass'));fbUser=credential.user;
+   const snapshot=await fb.get(fb.ref);
+   if(snapshot.exists()){S=norm(snapshot.val());remoteSnapshot=JSON.stringify(S);ls('data',remoteSnapshot);await fb.set(fb.ref,snapshot.val())}
+   else{await fb.set(fb.ref,S);remoteSnapshot=JSON.stringify(S);ls('data',remoteSnapshot)}
+   coord=true;tab=4;closeM();render();migrateStoredLogo();toast('Sesión de coordinador iniciada');
+  }catch(e){if(fbUser){fb.signOut(fb.auth).catch(err=>toast('No se pudo cerrar sesión: '+err.message));fbUser=null;coord=false;toast('La cuenta no tiene permiso para administrar la base: '+e.message)}else toast('No se pudo iniciar sesión: '+e.message)}
+ };
+}
+function go(t){if(t==4&&!coord)return coordBtn();tab=t;render();scrollTo(0,0)}
+
+/* ---- Acciones de lector ---- */
+function readerOwns(mid,role){return !!me&&S.masses[mid]?.roles?.[role]===me}
+function readerAction(updates,message){
+ if(!fb||!fbReady)return toast('Firebase aún no está listo. Intenta de nuevo en unos segundos.');
+ fb.update(fb.ref,updates).then(()=>toast(message)).catch(e=>toast('Firebase rechazó la acción: '+e.message+' Revisa las reglas de Realtime Database.'));
+}
+async function upPhoto(i){if(!i.files[0]||!S.readers[me])return;S.readers[me].photo=await comp(i.files[0]);save('Foto guardada')}
+async function upMon(i,mid){const f=i.files[0];if(!f)return;const img=await comp(f),m=S.masses[mid];ask('Foto de la monición',[{id:'n',l:'Nota (opcional)',t:'area'}],v=>{S.mons[nid('n')]={date:m.date,time:m.time,rid:me,note:v.n,img};save('Monición guardada: todos los lectores la verán')},'Guardar')}
+function confirmT(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes confirmar un turno asignado a ese lector.');if((S.masses[mid].st[role]||'Pendiente')!='Pendiente')return toast('Ese turno ya no está pendiente.');readerAction({['masses/'+mid+'/st/'+role]:'Confirmado'},'Asistencia confirmada. ¡Gracias!')}
+function unconfirmT(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes cambiar tu propio turno.');if(S.masses[mid].st[role]!='Confirmado')return toast('Ese turno ya no está confirmado.');readerAction({['masses/'+mid+'/st/'+role]:'Pendiente'},'Confirmación deshecha')}
+function reqSwap(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes pedir cambio para un turno asignado a ese lector.');if(S.masses[mid].st[role]=='Busca Reemplazo')return toast('Ya se pidió un reemplazo para ese turno.');ask('Solicitar reemplazo',[{id:'n',l:'Motivo',t:'area',ph:'Ej. viaje, enfermedad…',max:300}],v=>{const m=S.masses[mid],id=nid('l'),updates={};if(!readerOwns(mid,role))return toast('Ese turno ya no está asignado a ese lector.');updates['masses/'+mid+'/st/'+role]='Busca Reemplazo';updates['logs/'+id]={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Pidió cambio',note:v.n,mid,mr:role};readerAction(updates,'Solicitud de cambio enviada.')},'Solicitar')}
+function cancelSwap(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes cancelar tu propia solicitud.');if(S.masses[mid].st[role]!='Busca Reemplazo')return toast('No hay una solicitud pendiente para ese turno.');const updates={['masses/'+mid+'/st/'+role]:'Pendiente'};for(const [i,l] of Object.entries(S.logs))if(l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Pidió cambio')updates['logs/'+i]=null;readerAction(updates,'Solicitud de cambio cancelada.')}
+function cover(mid,role){const m=S.masses[mid],prev=m.roles[role];m.roles[role]=me;m.st[role]='Confirmado';S.logs[nid('l')]={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Cubrió',note:'Cubrió a '+rn(prev),mid,mr:role};save('¡Gracias! Quedaste asignado a este turno')}
+
+/* ---- Pestañas ---- */
+function tProfile(){
+ const r=S.readers[me];if(!r)return`<div class="card"><h2>Bienvenido</h2><p>${Object.keys(S.readers).length?'Elige tu nombre arriba en <b>¿Quién eres?</b> para ver tu perfil y tus turnos.':'Aún no hay lectores registrados. Entra en <b>Modo Coordinador</b> y agrégalos en «Gestión de lectores».'}</p></div>`;
+ const ym=today.slice(0,7),y=String(new Date().getFullYear());
+ const nms=up().filter(m=>Object.keys(ROLES).some(k=>m.roles[k]==me)).slice(0,3);
+ const yrs=[...new Set([new Date().getFullYear(),...logsOf(me).map(l=>+l.date.slice(0,4))])].sort((a,b)=>b-a);
+ const L=logsOf(me).filter(l=>l.date.startsWith(String(yr))&&(!mon||+l.date.slice(5,7)==mon)&&(flt=='Todos'||l.type==flt||(flt=='Leyó'&&l.type=='Cubrió'))).sort((a,b)=>b.date.localeCompare(a.date));
+ let h=`<div class="card"><div class="flex gap-3 items-center">${av(r)}<div><h2>${esc(r.name)}</h2><div class="text-base">Institución: ${fdS(r.inst)}<br>${new Date().getFullYear()-+r.inst.slice(0,4)} años de servicio · ${r.active?bd('Leyó').replace('Leyó','Activo'):'Inactivo'}</div></div></div>
+ ${!fb||coord?'<label class="btn o s inline-block mt-2">Subir / Cambiar mi foto<input type="file" accept="image/*" hidden onchange="upPhoto(this)"></label>':''}
+ <div class="grid grid-cols-4 gap-2 text-center mt-3"><button class="cnt" onclick="pf('Leyó',new Date().getMonth()+1)"><div class="big">${cnt(me,ym)}</div>Leyó este mes</button><button class="cnt" onclick="pf('Leyó',0)"><div class="big">${cnt(me,y)}</div>Leyó este año</button><button class="cnt" onclick="pf('Pidió cambio',0)"><div class="big">${cT(me,'Pidió cambio')}</div>Cambios</button><button class="cnt" onclick="pf('Faltó',0)"><div class="big">${cT(me,'Faltó')}</div>Faltas</button></div><p class="text-sm mt-2" style="opacity:.75">Toca un contador para ver los días de tu historial.</p></div>`;
+ h+=`<div class="card"><h2>Próximo turno</h2>`;
+ if(nms.length){for(const nm of nms){h+=`<div class="border-t pt-2 mt-2"><p><b>${fd(nm.date)}</b> · ${nm.time} h</p>`;for(const k in ROLES)if(nm.roles[k]==me){const s=nm.st[k]||'Pendiente',a=`'${nm.i}','${k}'`;
+  h+=`<p class="text-xl">${ROLES[k]} ${bd(s)}</p>`+(s=='Pendiente'?`<button class="btn" onclick="confirmT(${a})">Confirmar asistencia</button>`:s=='Confirmado'?`<div style="color:var(--d);font-weight:700">✓ Asistencia confirmada</div><button class="btn o s" onclick="unconfirmT(${a})">Deshacer</button>`:`<div>Estás buscando quién te cubra.</div><button class="btn o" onclick="cancelSwap(${a})">Cancelar solicitud</button>`)+(s!='Busca Reemplazo'?`<button class="btn o" onclick="reqSwap(${a})">Solicitar reemplazo</button>`:'');
+  if(k=='mon'&&(!fb||coord))h+=`<label class="btn block text-center mt-2">Subir foto de la monición<input type="file" accept="image/*" capture="environment" hidden onchange="upMon(this,'${nm.i}')"></label>`}h+='</div>'}}
+ else h+=`<p>No tienes turnos asignados próximamente.</p>`;
+ h+=`</div>`;
+ for(const m of up())for(const k in ROLES)if(m.st[k]=='Busca Reemplazo'&&m.roles[k]!=me)h+=`<div class="card" style="border-color:#d97706;background:#fff8ea"><h3>${esc(rn(m.roles[k]))} busca reemplazo</h3><p>${ROLES[k]} · ${fdS(m.date)} · ${m.time} h</p>${!fb||coord?`<button class="btn" onclick="cover('${m.i}','${k}')">Yo puedo cubrirlo</button>`:''}</div>`;
+ const base=logsOf(me).filter(l=>l.date.startsWith(String(yr))&&(!mon||+l.date.slice(5,7)==mon)),nn=t=>base.filter(l=>t=='Leyó'?(l.type=='Leyó'||l.type=='Cubrió'):l.type==t).length;
+ h+=`<div class="card" id="hist"><h2>Mi historial</h2>
+ <div class="flex gap-2"><select class="inp" aria-label="Año" onchange="yr=+this.value;render()">${yrs.map(y=>`<option ${y==yr?'selected':''}>${y}</option>`).join('')}</select>
+ <select class="inp" aria-label="Mes" onchange="mon=+this.value;render()"><option value="0">Todos los meses</option>${MN.map((m,i)=>`<option value="${i+1}" ${mon==i+1?'selected':''}>${m}</option>`).join('')}</select></div>
+ <select class="inp" aria-label="Tipo" onchange="flt=this.value;render()">${[['Todos','Todos los registros'],['Leyó','Leyó (incluye turnos cubiertos)'],['Pidió cambio','Pidió cambio'],['Faltó','Faltó'],['Cubrió','Cubrió turno']].map(([v,t])=>`<option value="${v}" ${v==flt?'selected':''}>${t}</option>`).join('')}</select>
+ <div class="flex flex-wrap gap-2 my-2">${[['Leyó','Leyó'],['Pidió cambio','Cambios'],['Faltó','Faltas']].map(([t,l])=>`<button class="chip2" style="${flt==t?'outline:2px solid var(--c)':''}" onclick="flt='${t}';render()">${l}: ${nn(t)}</button>`).join('')}<button class="chip2" onclick="flt='Todos';mon=0;render()">Ver todo</button></div>`;
+ let last='';
+ h+=L.length?L.map(l=>{const k=l.date.slice(0,7),hd=k!=last?(last=k,`<div class="serif mt-3" style="font-size:24px;color:var(--d)">${MN[+l.date.slice(5,7)-1]} de ${l.date.slice(0,4)}</div>`):'';return hd+`<div class="py-2 px-3 my-1" style="border-left:6px solid ${BC[l.type]||'#666'};background:var(--bg);border-radius:10px"><div class="flex justify-between gap-2 items-start"><b>${fdF(l.date)}</b>${bd(l.type)}</div><div class="text-base">${l.time} h · ${esc(l.role)}${l.note?` · <i>${esc(l.note)}</i>`:''}</div></div>`}).join(''):'<p>No hay registros con este filtro.</p>';
+ return h+`</div>`}
+
+function tRole(){
+ let h=`<h2 class="mt-4">Rol dominical</h2>`;
+ up().forEach(m=>{h+=`<div class="card"><h3>${fd(m.date)} · ${m.time} h</h3>`+Object.keys(ROLES).map(k=>`<div class="flex justify-between gap-2 border-t py-1"><span><b>${ROLES[k]}</b><br>${esc(rn(m.roles[k]))}</span>${bd(m.st[k]||'Pendiente')}</div>`).join('')+`</div>`});
+ if(!up().length)h+=`<div class="card">Aún no hay misas programadas.</div>`;
+ h+=`<h2 class="mt-6">Archivo de moniciones</h2>`;
+ const ms=Object.values(S.mons).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ h+=ms.map(n=>`<div class="card"><b>${fd(n.date)} · ${n.time} h</b><br>Subida por ${esc(rn(n.rid))}<p>${esc(n.note)}</p>${n.img?`<img src="${n.img}" alt="Monición" class="rounded-xl w-full" onclick="zoom(this.src)"><button class="btn o s" onclick="zoom('${n.img.slice(0,0)}'||this.previousElementSibling.src)">Ver ampliada</button>`:'<i class="text-sm">Sin foto</i>'}</div>`).join('')||'<div class="card">Todavía no hay moniciones.</div>';
+ const ym=today.slice(0,7);
+ h+=`<div class="card"><h2>Participación de este mes</h2><table class="w-full">`+Object.entries(S.readers).map(([i,r])=>[r.name,cnt(i,ym)]).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<tr class="border-t"><td class="py-1">${esc(n)}</td><td class="text-right big" style="font-size:22px">${c}</td></tr>`).join('')+`</table></div>`;
+ return h}
+
+function tRead(){
+ const ds=Object.keys(S.rds).sort();if(!ds.length)return`<div class="card">Aún no hay lecturas publicadas.</div>`;
+ if(!rdD||!S.rds[rdD])rdD=ds.find(d=>d>=today)||ds[ds.length-1];const r=S.rds[rdD],I=dayInfo(rdD);
+ const p=t=>t?`<p class="rt" style="white-space:pre-wrap">${esc(t)}</p>`:`<p class="rt" style="opacity:.55"><i>Texto pendiente: toca «Actualizar desde internet» o pégalo en el panel del coordinador.</i></p>`;
+ const sc=(h,c,b)=>`<section class="rs"><h3>${h}</h3>${c?`<div class="cite">${esc(c)}</div>`:''}${b}</section>`;
+ const T=x=>x&&x.t?' — '+esc(x.t):'';
+ return`<div class="card"><h2>Lecturas del día</h2><span class="chip2">${esc(I.title)} · ${CN[I.k]}</span> <span class="chip2">${esc(I.s)}</span>
+ <select class="inp mt-2" onchange="rdD=this.value;render()">${ds.map(d=>`<option value="${d}" ${d==rdD?'selected':''}>${fd(d)}</option>`).join('')}</select>
+ <button class="btn o s" onclick="fs=Math.max(15,fs-2);render()">A-</button><button class="btn o s" onclick="fs=Math.min(40,fs+2);render()">A+</button><button class="btn s" onclick="fetchRd()">Actualizar desde internet</button>
+ <div class="text-sm" style="opacity:.75">Fuente: ${r.src?`<a href="${esc(r.src)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(S.srcName)}</a>`:esc(S.srcName)+' (el coordinador puede configurarla)'}</div></div>
+ <div class="card" style="font-size:${fs}px;line-height:1.75">
+ ${r.mon?sc('Monición de entrada','',p(r.mon)):''}
+ ${sc('1.ª Lectura'+T(r.l1),r.l1.c,p(r.l1.x))}
+ ${sc('Salmo responsorial',r.sal.c,(r.sal.a?`<div class="ant">R. ${esc(r.sal.a)}</div>`:'')+p(r.sal.x))}
+ ${r.l2&&(r.l2.c||r.l2.x)?sc('2.ª Lectura'+T(r.l2),r.l2.c,p(r.l2.x)):''}
+ ${r.ev&&(r.ev.c||r.ev.x)?sc('Evangelio',r.ev.c,p(r.ev.x)):''}
+ ${r.of?sc('Oración de los Fieles','',p(r.of)):''}</div>
+ <div class="card"><h3>Tips de proclamación</h3><ul class="list-disc pl-5"><li>Respira y haz una pausa antes de empezar y al terminar.</li><li>Lee despacio, mirando a la asamblea al final de cada frase.</li><li>Ensaya los nombres propios y las citas bíblicas con anticipación.</li><li>Di «Palabra de Dios» con voz firme y pausada.</li></ul></div>`}
+function tComm(){const y=String(new Date().getFullYear()),ym=today.slice(0,7),readers=Object.entries(S.readers);
+ return tCal()+`<h2 class="mt-4">Nuestra comunidad</h2>`+(readers.length?`<div class="grid grid-cols-2 gap-3">`+readers.map(([i,r])=>`<div class="card text-center" style="margin:0;padding:12px">${av(r,'margin:0 auto 6px;width:96px;height:96px')}<b>${esc(r.name)}</b><div class="text-sm">Institución<br>${fdS(r.inst)}</div><div class="text-sm mt-1">Mes: <b>${cnt(i,ym)}</b> · Año: <b>${cnt(i,y)}</b></div></div>`).join('')+`</div>`:`<div class="card">Todavía no hay lectores registrados. Agrégalos desde Modo Coordinador.</div>`)}
+
+/* ---- Coordinador ---- */
+function saveMass(){const id=ed.mass||nid('m');const m=S.masses[id]||{st:{}};m.date=V('md');m.time=V('mt');m.lit=V('ml');if(!m.date)return toast('Elige la fecha');m.roles={};for(const k in ROLES)m.roles[k]=V('mr_'+k);m.st=m.st||{};S.masses[id]=m;ed.mass=id;save('Misa guardada')}
+function delMass(){if(!ed.mass)return;sure('¿Eliminar esta misa?',()=>{delete S.masses[ed.mass];ed.mass=null;save('Misa eliminada')})}
+function logRole(mid,k,t){const m=S.masses[mid],rid=m.roles[k];if(!rid)return;if(Object.values(S.logs).some(l=>l.mid==mid&&l.mr==k&&l.rid==rid&&(l.type=='Leyó'||l.type=='Faltó'||l.type=='Cubrió')))return;S.logs[nid('l')]={rid,date:m.date,time:m.time,role:ROLES[k],type:t,note:t=='Faltó'?'Registrado por el coordinador':'',mid,mr:k}}
+function falta(mid,k){setRole(mid,k,'Faltó')}
+function setRole(mid,k,t){const m=S.masses[mid],rid=m.roles[k];if(!rid)return toast('Esa misa no tiene lector asignado en '+ROLES[k]);if(t=='Leyó'&&Object.values(S.logs).some(l=>l.mid==mid&&l.mr==k&&l.rid==rid&&l.type=='Cubrió'))return toast('Ya cuenta como lectura (cubrió el turno)');for(const i in S.logs){const l=S.logs[i];if(l.mid==mid&&l.mr==k&&(l.type=='Leyó'||l.type=='Faltó'))delete S.logs[i]}S.logs[nid('l')]={rid,date:m.date,time:m.time,role:ROLES[k],type:t,note:t=='Faltó'?'Registrado por el coordinador':'',mid,mr:k};save(rn(rid)+': '+t)}
+function done(mid){let n=0;for(const k in ROLES){const b=Object.keys(S.logs).length;logRole(mid,k,'Leyó');if(Object.keys(S.logs).length>b)n++}S.masses[mid].done=true;save('Misa realizada: +1 lectura a '+n+' lector(es)')}
+function manual(){const r=V('xr');if(!r||!V('xd'))return toast('Elige lector y fecha');S.logs[nid('l')]={rid:r,date:V('xd'),time:V('xh')||'08:00',role:V('xo'),type:V('xt'),note:V('xn')};save('Agregado a la bitácora de '+rn(r))}
+function saveRd(){const d=V('rdd');if(!d)return toast('Elige la fecha');S.rds[d]={...(S.rds[d]||{}),mon:V('rd_m'),l1:{t:V('rd_1t'),c:V('rd_1c'),x:V('rd_1x')},sal:{c:V('rd_sc'),a:V('rd_sa'),x:V('rd_sx')},l2:{t:V('rd_2t'),c:V('rd_2c'),x:V('rd_2x')},ev:{t:'',c:V('rd_ec'),x:V('rd_ex')},of:V('rd_o')};rdD=d;ed.rd=d;save('Lecturas guardadas')}
+async function coordMon(i){const f=i.files&&i.files[0];if(!V('nd'))return toast('Elige la fecha');const d=V('nd'),h=V('nh')||'08:00',r=V('nr'),n=V('nn'),img=f?await comp(f):'';S.mons[nid('n')]={date:d,time:h,rid:r,note:n,img};save('Monición guardada')}
+function delMon(id){sure('¿Borrar esta monición?',()=>{delete S.mons[id];save('Monición borrada')})}
+function saveRdr(){const n=V('rn').trim();if(!n)return toast('Escribe el nombre del lector');const id=ed.rdr||nid('r');const o=S.readers[id]||{photo:''};o.name=n;o.inst=V('ri')||today;o.active=V('ra')=='1';S.readers[id]=o;ed.rdr=null;save('Lector guardado')}
+function wa(){let t=`📖 *MINISTERIO DE LECTORES*\n⛪ ${S.parish}\n`,last='';up().forEach(m=>{if(m.date!=last){t+=`\n🗓️ *${fd(m.date)}*\n`;last=m.date}t+=`⏰ *${m.time} h*\n`+Object.keys(ROLES).map(k=>`${{mon:'🔔',l1:'📜',sal:'🎶',l2:'✉️',of:'🙏'}[k]} ${ROLES[k]}: ${rn(m.roles[k])}`).join('\n')+'\n'});t+='\n🙏 ¡Gracias por su servicio a la Palabra!';
+ navigator.clipboard.writeText(t).then(()=>toast('Rol copiado. Pégalo en WhatsApp.')).catch(()=>modal(`<textarea class="inp" rows="12">${esc(t)}</textarea><button class="btn" onclick="closeM()">Cerrar</button>`))}
+
+function tCoord(){
+ const M=ed.mass?S.masses[ed.mass]:null,R=ed.rd?S.rds[ed.rd]:null,Q=ed.rdr?S.readers[ed.rdr]:null;
+ const sec=(t,b)=>`<details class="card" open><summary class="h2" style="cursor:pointer"><h2 style="display:inline">${t}</h2></summary>${b}</details>`;
+ let h=`<div class="card"><h2>Modo Coordinador</h2><p class="text-sm">Los lectores pueden confirmar turnos o pedir cambios sin iniciar sesión. Como no tienen cuenta propia, cualquiera podría usar el nombre de otro lector.</p><label>Nombre de la parroquia</label><input class="inp" id="pn" value="${esc(S.parish)}"><div class="flex items-center flex-wrap gap-2 my-2">${S.logo?`<span class="logo-frame preview"><img src="${S.logo}" class="logo" alt="Logo actual"></span>`:''}<label class="btn o s">Subir logo de la iglesia<input type="file" accept="image/*" hidden onchange="upLogo(this)"></label>${S.logo?'<button class="btn o s" onclick="rmLogo()">Quitar logo</button>':''}</div><p class="brand-note">${fb?'El logo se sincroniza para los usuarios conectados a esta base de Firebase.':'Conecta la misma base de Firebase en los dispositivos de los usuarios para compartir el logo.'}</p>
+ <h3 class="mt-4">Fondo por tiempo litúrgico</h3><p class="text-sm">Sube una imagen para cada temporada. La página cambiará al tiempo seleccionado.</p>
+ ${Object.keys(LIT).map(k=>`<div class="border-t py-3"><div class="flex justify-between items-center gap-2"><b>${LIT[k][0]}</b><span class="chip2" style="background:${LIT[k][1]}">${k=='adv'?'Morado':k=='pas'?'Dorado':k=='pen'?'Rojo':'Verde'}</span></div>${S.sceneImages[k]?`<img src="${S.sceneImages[k]}" class="rounded-xl w-full mt-2" style="height:120px;object-fit:cover" alt="Fondo ${esc(LIT[k][0])}">`:''}<label class="btn o s mt-2">Subir imagen<input type="file" accept="image/*" hidden onchange="upScene(this,'${k}')"></label>${S.sceneImages[k]?`<button class="btn o s" onclick="rmScene('${k}')">Quitar</button>`:''}</div>`).join('')}
+ <label>PIN</label><input class="inp" id="pp" value="${esc(S.pin)}" inputmode="numeric"><button class="btn" onclick="S.parish=V('pn');S.pin=V('pp')||'1234';save('Datos guardados')">Guardar</button><button class="btn o" onclick="wa()">Copiar rol para WhatsApp</button></div>`;
+ h+=sec('Asignar rol del domingo',`<select class="inp" onchange="ed.mass=this.value||null;render()"><option value="">+ Nueva misa</option>${mList().map(m=>`<option value="${m.i}" ${m.i==ed.mass?'selected':''}>${fdS(m.date)} ${m.time}</option>`).join('')}</select>
+ <input class="inp" type="date" id="md" value="${M?.date||sun(0)}"><input class="inp" type="time" id="mt" value="${M?.time||'08:00'}"><select class="inp" id="ml">${opts(litNames,M?.lit||eff())}</select>
+ ${Object.keys(ROLES).map(k=>`<label>${ROLES[k]}</label><select class="inp" id="mr_${k}">${rOpts(M?.roles[k])}</select>`).join('')}
+ <button class="btn" onclick="saveMass()">Guardar misa</button>${M?'<button class="btn o" onclick="delMass()">Eliminar</button>':''}`);
+ const AT=mList().find(m=>m.i==ed.att)||mList().filter(m=>m.date<=today).pop()||mList()[0];
+ h+=sec('Registrar asistencia, falta o cambio de una misa',AT?`<select class="inp" onchange="ed.att=this.value;render()">${mList().map(m=>`<option value="${m.i}" ${m.i==AT.i?'selected':''}>${fdS(m.date)} · ${m.time} h</option>`).join('')}</select>`+Object.keys(ROLES).map(k=>{const rid=AT.roles[k],lg=Object.values(S.logs).find(l=>l.mid==AT.i&&l.mr==k&&l.rid==rid&&(l.type=='Leyó'||l.type=='Faltó'||l.type=='Cubrió'));return`<div class="border-t py-2"><div class="flex justify-between gap-2"><span>${ROLES[k]}<br><b>${esc(rn(rid))}</b></span>${lg?bd(lg.type):'<span class="text-sm">Sin registrar</span>'}</div><button class="btn s" onclick="setRole('${AT.i}','${k}','Leyó')">Leyó</button><button class="btn o s" onclick="setRole('${AT.i}','${k}','Faltó')">Faltó</button></div>`}).join('')+`<button class="btn mt-2" onclick="done('${AT.i}')">Marcar misa realizada (+1 a quienes falten)</button>`:'<p>Primero crea una misa.</p>');
+ h+=sec('Registrar falta o cambio manual',`<select class="inp" id="xr">${rOpts()}</select><select class="inp" id="xt"><option>Faltó</option><option>Pidió cambio</option><option>Leyó</option><option>Cubrió</option></select><input class="inp" type="date" id="xd" value="${today}"><input class="inp" type="time" id="xh" value="08:00"><select class="inp" id="xo">${Object.values(ROLES).map(r=>`<option>${r}</option>`).join('')}</select><input class="inp" id="xn" placeholder="Motivo o nota"><button class="btn" onclick="manual()">Agregar a la bitácora</button>`);
+ h+=sec('Lecturas (fuente en internet)',`<label>Nombre de la fuente</label><input class="inp" id="sn" value="${esc(S.srcName)}"><label>Dirección (URL) de las lecturas. Puedes usar {fecha} para AAAA-MM-DD</label><input class="inp" id="su" value="${esc(S.srcUrl)}" placeholder="https://..."><button class="btn o" onclick="saveSrc()">Guardar fuente</button>
+ <hr class="my-3"><label>Fecha</label><input class="inp" type="date" id="rdd" value="${ed.rd||sun(2)}">
+ <label>Importar: pega el texto copiado de la página (con los títulos «Primera lectura», «Salmo», «Evangelio»)</label><textarea class="inp" id="rd_p" rows="5"></textarea><button class="btn" onclick="importPaste()">Importar lecturas</button>
+ <hr class="my-3"><select class="inp" onchange="ed.rd=this.value||null;render()"><option value="">Editar a mano: nueva fecha</option>${Object.keys(S.rds).sort().map(d=>`<option ${d==ed.rd?'selected':''} value="${d}">${fdS(d)}</option>`).join('')}</select>
+ <textarea class="inp" id="rd_m" rows="2" placeholder="Monición de entrada">${esc(R?.mon)}</textarea>
+ <input class="inp" id="rd_1t" placeholder="1.ª lectura: título pastoral" value="${esc(R?.l1?.t)}"><input class="inp" id="rd_1c" placeholder="Cita" value="${esc(R?.l1?.c)}"><textarea class="inp" id="rd_1x" rows="4" placeholder="Texto">${esc(R?.l1?.x)}</textarea>
+ <input class="inp" id="rd_sc" placeholder="Salmo (cita)" value="${esc(R?.sal?.c)}"><input class="inp" id="rd_sa" placeholder="Antífona" value="${esc(R?.sal?.a)}"><textarea class="inp" id="rd_sx" rows="3" placeholder="Texto del salmo">${esc(R?.sal?.x)}</textarea>
+ <input class="inp" id="rd_2t" placeholder="2.ª lectura: título" value="${esc(R?.l2?.t)}"><input class="inp" id="rd_2c" placeholder="Cita" value="${esc(R?.l2?.c)}"><textarea class="inp" id="rd_2x" rows="4" placeholder="Texto">${esc(R?.l2?.x)}</textarea>
+ <input class="inp" id="rd_ec" placeholder="Evangelio (cita)" value="${esc(R?.ev?.c)}"><textarea class="inp" id="rd_ex" rows="4" placeholder="Texto del Evangelio">${esc(R?.ev?.x)}</textarea>
+ <textarea class="inp" id="rd_o" rows="3" placeholder="Oración de los Fieles">${esc(R?.of)}</textarea><button class="btn" onclick="saveRd()">Publicar lecturas</button>`);
+ h+=sec('Moniciones por fecha',`<input class="inp" type="date" id="nd" value="${sun(0)}"><input class="inp" type="time" id="nh" value="08:00"><select class="inp" id="nr">${rOpts(me)}</select><textarea class="inp" id="nn" rows="2" placeholder="Texto o nota"></textarea><label class="btn block text-center">Subir foto y guardar<input type="file" accept="image/*" hidden onchange="coordMon(this)"></label><button class="btn o" onclick="coordMon({files:[]})">Guardar solo texto</button>`+Object.entries(S.mons).map(([i,n])=>`<div class="flex justify-between border-t py-1"><span>${fdS(n.date)} · ${esc(rn(n.rid))}</span><button class="btn o s" onclick="delMon('${i}')">Borrar</button></div>`).join(''));
+ h+=sec('Gestión de lectores',`<select class="inp" onchange="ed.rdr=this.value||null;render()"><option value="">+ Nuevo lector</option>${Object.entries(S.readers).map(([i,r])=>`<option value="${i}" ${i==ed.rdr?'selected':''}>${esc(r.name)}</option>`).join('')}</select><input class="inp" id="rn" placeholder="Nombre completo" value="${esc(Q?.name)}"><label>Fecha de institución</label><input class="inp" type="date" id="ri" value="${Q?.inst||today}"><select class="inp" id="ra"><option value="1">Activo</option><option value="0" ${Q&&!Q.active?'selected':''}>Inactivo</option></select><button class="btn" onclick="saveRdr()">Guardar lector</button>`);
+ return h}
+
+const mix=(h,w,p)=>{const n=parseInt(h.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(w-v)*p).toString(16).padStart(2,'0')).join('')};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da,12)}
+function seasonX(s){const d=new Date(s+'T12:00'),y=d.getFullYear(),add=(x,n)=>{const z=new Date(x);z.setDate(z.getDate()+n);return z},E=easter(y),df=Math.round((d-E)/864e5);
+ const d24=new Date(y,11,24,12),adv=add(d24,-d24.getDay()-21),j6=new Date(y,0,6,12),bap=add(j6,7-j6.getDay());
+ if(d>=adv&&d.getMonth()==11&&d.getDate()<25)return{k:'adv',n:'Adviento'};
+ if((d.getMonth()==11&&d.getDate()>=25)||d<=bap)return{k:'pas',n:'Tiempo de Navidad'};
+ if(df==-7)return{k:'pen',n:'Cuaresma · Semana Santa'};
+ if(df==-2)return{k:'pen',n:'Triduo Pascual'};
+ if(df==-3||df==-1)return{k:'pas',n:'Triduo Pascual'};
+ if(df>=-46&&df<-3)return{k:'adv',n:df>=-6?'Cuaresma · Semana Santa':'Cuaresma'};
+ if(df>=0&&df<49)return{k:'pas',n:'Tiempo Pascual'};
+ if(df==49)return{k:'pen',n:'Pentecostés'};
+ return{k:'ord',n:'Tiempo Ordinario'}}
+const season=s=>seasonX(s).k;
+const DN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],pad=n=>String(n).padStart(2,'0');
+function dayInfo(s){
+ const d=new Date(s+'T12:00'),y=d.getFullYear(),dow=d.getDay(),E=easter(y),W=7*864e5,df=Math.round((d-E)/864e5),md=(d.getMonth()+1)*100+d.getDate(),sx=seasonX(s);
+ const d24=new Date(y,11,24,12),adv=new Date(d24);adv.setDate(24-d24.getDay()-21);
+ const CK=new Date(adv);CK.setDate(CK.getDate()-7);
+ const j6=new Date(y,0,6,12),bap=new Date(j6);bap.setDate(6+7-j6.getDay());
+ const c25=new Date(y,11,25,12),sf=c25.getDay()==0?new Date(y,11,30,12):new Date(y,11,25+7-c25.getDay(),12);
+ const same=a=>Math.round((d-a)/864e5)==0;
+ const FX={101:['Santa María, Madre de Dios','pas'],106:['Epifanía del Señor','pas'],202:['Presentación del Señor','pas'],319:['San José, esposo de la Virgen María','pas'],325:['Anunciación del Señor','pas'],425:['San Hermano Pedro de San José de Betancur (memoria)','pas'],624:['Natividad de san Juan Bautista','pas'],629:['San Pedro y San Pablo, apóstoles','pen'],725:['Santiago, apóstol','pen'],815:['Asunción de la Virgen María','pas'],914:['Exaltación de la Santa Cruz','pen'],1101:['Todos los Santos','pas'],1102:['Conmemoración de los Fieles Difuntos','adv'],1208:['Inmaculada Concepción de María','pas'],1212:['Nuestra Señora de Guadalupe','pas'],1225:['Natividad del Señor (Navidad)','pas']};
+ const MV={'-46':['Miércoles de Ceniza','adv'],'-7':['Domingo de Ramos de la Pasión del Señor','pen'],'-3':['Jueves Santo: Cena del Señor','pas'],'-2':['Viernes Santo de la Pasión del Señor','pen'],'-1':['Sábado Santo y Vigilia Pascual','pas'],'0':['Domingo de Resurrección (Pascua)','pas'],'39':['Ascensión del Señor','pas'],'49':['Domingo de Pentecostés','pen'],'56':['Santísima Trinidad','pas'],'60':['Santísimo Cuerpo y Sangre de Cristo','pas'],'68':['Sagrado Corazón de Jesús','pas']};
+ let f=MV[df]||null;if(!f&&same(CK))f=['Jesucristo, Rey del Universo','pas'];if(!f&&same(bap))f=['Bautismo del Señor','pas'];if(!f&&same(sf))f=['Sagrada Familia: Jesús, María y José','pas'];
+ const strict=dow==0&&(sx.n=='Adviento'||sx.n.startsWith('Cuaresma'));
+ if(!f&&!strict&&FX[md])f=FX[md];
+ let k=sx.k,title='',note='',fest=false;const o=n=>n+'.º';
+ if(f){title=f[0];k=f[1];fest=true}
+ else if(dow==0){
+  if(sx.n=='Adviento'){const a=Math.round((d-adv)/W)+1;title=o(a)+' Domingo de Adviento';if(a==3)note='Domingo Gaudete, de alegría: puede usarse el color rosa.'}
+  else if(sx.n.startsWith('Cuaresma')){const a=(df+49)/7;title=o(a)+' Domingo de Cuaresma';if(a==4)note='Domingo Laetare, de alegría: puede usarse el color rosa.'}
+  else if(df>0&&df<49)title=o(df/7+1)+' Domingo de Pascua';
+  else if(sx.n=='Tiempo de Navidad')title='Domingo del Tiempo de Navidad';
+  else{const a=d<E?Math.round((d-bap)/W)+1:34-Math.round((CK-d)/W);title=o(a)+' Domingo del Tiempo Ordinario'}
+ }else title='Feria · '+sx.n;
+ if(df==39||df==60)note='En algunos lugares se traslada al domingo siguiente; confirma con tu párroco.';
+ if(df==-46)note='Inicio de la Cuaresma: ayuno, oración y limosna.';
+ return{s:sx.n,k,title,fest,dom:dow==0,note}}
+const eff=()=>S.lit=='auto'?season(today):S.lit;
+let cal={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today};
+const calGo=n=>{cal.m+=n;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}render()};
+const calSel=d=>{cal.sel=d;render()};
+const calToday=()=>{const n=new Date();cal={y:n.getFullYear(),m:n.getMonth(),sel:today};render()};
+function tCal(){
+ const f=new Date(cal.y,cal.m,1,12),nd=new Date(cal.y,cal.m+1,0).getDate(),I=dayInfo(cal.sel);let mn=f.toLocaleDateString('es',{month:'long',year:'numeric'});mn=mn[0].toUpperCase()+mn.slice(1);
+ const calColor=k=>k=='pas'?'#fff':LIT[k][1],calName=k=>k=='pas'?'blanco':CN[k];
+ let cells='<div></div>'.repeat(f.getDay());
+ for(let d=1;d<=nd;d++){const ds=cal.y+'-'+pad(cal.m+1)+'-'+pad(d),x=dayInfo(ds);cells+=`<button class="cd${ds==cal.sel?' sel':''}${ds==today?' tod':''}" onclick="calSel('${ds}')" aria-label="${fdS(ds)}: ${esc(x.title)}"><span style="font-weight:${x.fest||x.dom?700:400}">${d}</span><i style="background:${calColor(x.k)};${x.k=='pas'?'border:1px solid #9ca3af;':''}${x.fest?'width:13px;height:13px':''}"></i></button>`}
+ const up=[];for(let i=0;i<120&&up.length<8;i++){const dt=new Date();dt.setDate(dt.getDate()+i);const ds=ymd(dt),x=dayInfo(ds);if(x.fest||x.dom)up.push([dt,x])}
+ const sw=(c,t,d)=>`<div class="flex gap-2 items-start py-1"><i style="background:${c};${c=='#fff'?'border:1px solid #9ca3af;':''}width:18px;height:18px;border-radius:50%;flex:none;margin-top:5px"></i><span><b>${t}</b><br><span class="text-base">${d}</span></span></div>`;
+ return`<div class="card"><h2>Calendario litúrgico</h2><p class="text-base" style="opacity:.8">Toca un día para ver qué celebramos. El punto grande marca fiestas y solemnidades.</p>
+ <div class="flex items-center justify-between my-2"><button class="btn o s" onclick="calGo(-1)" aria-label="Mes anterior">‹</button><b class="serif" style="font-size:24px">${mn}</b><button class="btn o s" onclick="calGo(1)" aria-label="Mes siguiente">›</button></div>
+ <div class="grid grid-cols-7 text-center text-sm" style="opacity:.7">${['D','L','M','M','J','V','S'].map(x=>`<div>${x}</div>`).join('')}</div><div class="grid grid-cols-7 gap-1 mt-1">${cells}</div><button class="btn o s mt-2" onclick="calToday()">Ir a hoy</button></div>
+ <div class="card" style="border-left:8px solid ${calColor(I.k)}"><div class="text-sm" style="opacity:.7">${fd(cal.sel)}</div><h3 style="font-size:26px">${esc(I.title)}</h3><div class="mt-1"><span class="chip2">${esc(I.s)}</span> <span class="chip2" style="background:${calColor(I.k)};color:${I.k=='pas'?'#374151':'#fff'};${I.k=='pas'?'border:1px solid #9ca3af;':''}">Color ${calName(I.k)}</span></div>${I.note?`<p class="text-base mt-2">${esc(I.note)}</p>`:''}</div>
+ <div class="card"><h3>Próximas celebraciones</h3>${up.map(([dt,x])=>`<button class="flex items-center gap-2 border-t py-1 w-full text-left" onclick="calSel('${ymd(dt)}')"><i style="background:${calColor(x.k)};${x.k=='pas'?'border:1px solid #9ca3af;':''}width:14px;height:14px;border-radius:50%;flex:none"></i><span><b>${dt.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})}</b> ${esc(x.title)}</span></button>`).join('')}</div>
+ <div class="card"><h3>Colores litúrgicos</h3>${sw('#2E7D32','Verde','Tiempo Ordinario: esperanza y crecimiento en la fe.')}${sw('#6A1B9A','Morado','Adviento y Cuaresma: preparación y conversión.')}${sw('#fff','Blanco','Navidad, Pascua y fiestas del Señor y de la Virgen: alegría y gloria.')}${sw('#C62828','Rojo','Domingo de Ramos, Viernes Santo, Pentecostés, apóstoles y mártires.')}<p class="text-sm" style="opacity:.7">Fiestas locales o trasladadas pueden variar según la diócesis: confirma con tu párroco.</p></div>`}
+const CN={ord:'verde',adv:'morado',pas:'dorado',pen:'rojo'};
+const litNames=Object.fromEntries(Object.entries(LIT).map(([k,v])=>[k,v[0]]));
+const IC=['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path d="M2 5c4-1 8-1 10 1 2-2 6-2 10-1v14c-4-1-8-1-10 1-2-2-6-2-10-1z"/><path d="M12 6v14"/>','<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 1.5 5 5"/>','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'];
+
+/* ---- Lecturas desde internet ---- */
+function parseRd(t){t=t.replace(/\r/g,'').replace(/[ \t\u00a0]+/g,' ');
+ const K=[['l1',/primera lectura/i],['sal',/salmo( responsorial)?/i],['l2',/segunda lectura/i],['ev',/evangelio/i]],P=[];let p=0;
+ for(const[k,re]of K){const m=re.exec(t.slice(p));if(m){P.push([k,p+m.index,m[0].length]);p+=m.index+m[0].length}}
+ if(!P.length)return null;const o={};
+ P.forEach(([k,st,n],i)=>{const e=i+1<P.length?P[i+1][1]:t.length,ls=t.slice(st+n,e).split('\n').map(x=>x.trim()).filter(Boolean),c=ls.shift()||'',x=ls.join('\n'),a=(x.match(/^R\.?\s*(.+)$/m)||[])[1]||'';o[k]=k=='sal'?{c,a,x}:{t:'',c,x}});
+ return o}
+async function fetchRd(){const u=S.srcUrl;if(!u)return toast('Primero configura la dirección de la fuente en el Panel Coordinador > Lecturas.');
+ const url=u.replace(/\{fecha\}/g,rdD),get=async x=>{const r=await fetch(x);if(!r.ok)throw 0;return r.text()};let t;
+ try{t=await get(url)}catch(e){try{t=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url))}catch(e2){return toast('No se pudo leer la fuente. Copia el texto de la página y pégalo en Panel Coordinador > Importar lecturas.')}}
+ const doc=new DOMParser().parseFromString(t,'text/html');doc.querySelectorAll('script,style,nav,header,footer').forEach(n=>n.remove());doc.querySelectorAll('p,br,div,h1,h2,h3,h4,li').forEach(n=>n.append('\n'));
+ const r=parseRd(doc.body.textContent);if(!r)return toast('No encontré las lecturas en esa página. Usa Importar lecturas con el texto copiado.');
+ S.rds[rdD]={...(S.rds[rdD]||{mon:'',of:''}),...r,src:url};save()}
+function importPaste(){const d=V('rdd');if(!d)return toast('Elige la fecha');const r=parseRd(V('rd_p'));if(!r)return toast('No reconocí las lecturas. Copia el texto con los títulos «Primera lectura», «Salmo» y «Evangelio».');S.rds[d]={...(S.rds[d]||{mon:'',of:''}),...r};rdD=d;ed.rd=d;save('Lecturas guardadas')}
+function saveSrc(){S.srcName=V('sn')||'Fuente';S.srcUrl=V('su').trim();save('Fuente guardada')}
+
+function render(){
+ const L=eff(),c=LIT[L][1],st=document.documentElement.style;
+ st.setProperty('--c',c);st.setProperty('--d',mix(c,0,.38));st.setProperty('--l',mix(c,255,.86));st.setProperty('--bg',mix(c,255,.95));st.setProperty('--m',mix(c,255,.68));
+ const custom=S.sceneImages?.[L];
+ st.setProperty('--scene',custom?`url("${custom}")`:`url("liturgico-nacimiento-hd.jpeg")`);
+ document.querySelector('meta[name=theme-color]').content=c;
+ $('#par').textContent=S.parish;const lg=$('#logo'),lf=$('#logoframe');if(S.logo){lg.src=S.logo;lg.hidden=false;lf.hidden=false}else{lg.hidden=true;lf.hidden=true}$('#seas').textContent=(S.lit=='auto'?seasonX(today).n:LIT[L][0])+' · '+CN[L];$('#hoy').textContent='Hoy celebramos: '+dayInfo(today).title+'  ›';
+ $('#lit').innerHTML=`<option value="auto" ${S.lit=='auto'?'selected':''}>Automático (calendario)</option>`+opts(litNames,S.lit);
+ $('#who').innerHTML=`<option value="">¿Quién eres?</option>`+Object.entries(S.readers).map(([k,r])=>`<option value="${k}" ${k==me?'selected':''}>${esc(r.name)}</option>`).join('');
+ $('#cb').textContent=coord?'Salir de coordinador':'Modo Coordinador';
+ $('#fbb').textContent=fbReady?'● Sincronizado':fbError?'Error de Firebase':fb?'Conectando…':'Conectar Firebase';
+ $('#main').innerHTML=[tProfile,tRole,tRead,tComm,tCoord][tab]();
+ $('#nav').innerHTML=['Perfil','Rol','Lecturas','Comunidad','Coordinador'].map((t,i)=>`<button class="${i==tab?'on':''}" onclick="go(${i})"><svg viewBox="0 0 24 24">${IC[i]}</svg>${t}</button>`).join('')}
+render();
+try{conn(JSON.parse(ls('cfg'))||FIREBASE_CONFIG)}catch(e){conn(FIREBASE_CONFIG)}
+</script></body></html>po

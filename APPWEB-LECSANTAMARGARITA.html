@@ -53,7 +53,7 @@ details summary{cursor:pointer}
 </style></head>
 <body>
 <header><div class="w">
-<div class="flex justify-between items-start gap-3"><div class="flex items-center gap-3"><div id="logoframe" class="logo-frame" hidden><img id="logo" class="logo" alt="Logo de la parroquia" hidden></div><div><div id="seas" class="chip"></div><h1 id="par"></h1><div class="sub">Ministerio de Lectores</div><button id="hoy" class="hoy" onclick="go(3)"></button></div></div><button class="gl" onclick="fbModal()" id="fbb">Conectar Firebase</button></div>
+<div class="flex justify-between items-start gap-3"><div class="flex items-center gap-3"><div id="logoframe" class="logo-frame" hidden><img id="logo" class="logo" alt="Logo de la parroquia" hidden></div><div><div id="seas" class="chip"></div><h1 id="par"></h1><div class="sub">Ministerio de Lectores · <span id="activeCount" aria-live="polite"></span></div><button id="hoy" class="hoy" onclick="go(3)"></button></div></div><button class="gl" onclick="fbModal()" id="fbb">Conectar Firebase</button></div>
 <div class="flex flex-wrap gap-2 mt-3"><select class="gl" id="lit" onchange="S.lit=this.value;save()" aria-label="Tiempo litúrgico"></select>
 <select class="gl" id="who" onchange="me=this.value;ls('me',me);render()" aria-label="¿Quién eres?"></select>
 <button class="gl" onclick="coordBtn()" id="cb"></button></div></div></header>
@@ -77,13 +77,14 @@ const fd=d=>new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'nu
 const fdF=d=>{const t=new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',','');return t[0].toUpperCase()+t.slice(1)};
 const fdS=d=>new Date(d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 const bd=t=>`<span class="bd" style="background:${BC[t]||'#666'}">${esc(t)}</span>`;
-let S,me=ls('me'),mon=0,coord=false,tab=0,yr=new Date().getFullYear(),flt='Todos',fs=20,rdD=null,fb=null,fbUser=null,fbReady=false,fbError=false,remoteSnapshot=null,ed={};
+let S,me=ls('me'),mon=0,coord=false,tab=0,yr=new Date().getFullYear(),flt='Todos',fs=20,rdD=null,rdCal={y:new Date().getFullYear(),m:new Date().getMonth()},fb=null,fbUser=null,fbReady=false,fbError=false,remoteSnapshot=null,ed={},pdfBusy=false,pdfStatus='',pdfjsPromise=null,ocrPromise=null;
+let activityBusy=false,activityEditId=null;
 
 function seed(){
- return{parish:'Parroquia San José Obrero',lit:'auto',pin:'1234',readers:{},masses:{},logs:{},
+ return{parish:'Parroquia San José Obrero',lit:'auto',pin:'1234',readers:{},masses:{},logs:{},posts:{},
   mons:{},rds:{},srcName:'Id y Enseñad',srcUrl:'',sceneImages:{}};
 }
-const norm=v=>{['readers','masses','logs','mons','rds'].forEach(k=>v[k]=v[k]||{});for(const m of Object.values(v.masses)){m.roles=m.roles||{};m.st=m.st||{}}v.pin=v.pin||'1234';v.lit=v.lit||'auto';v.parish=v.parish||'Mi Parroquia';v.srcName=v.srcName||'Id y Enseñad';v.srcUrl=v.srcUrl||'';v.logo=v.logo||'';v.logoClear=!!v.logoClear;v.sceneImages=v.sceneImages||{};return v};
+const norm=v=>{['readers','masses','logs','posts','mons','rds'].forEach(k=>v[k]=v[k]||{});for(const m of Object.values(v.masses)){m.roles=m.roles||{};m.st=m.st||{}}v.pin=v.pin||'1234';v.lit=v.lit||'auto';v.parish=v.parish||'Mi Parroquia';v.srcName=v.srcName||'Id y Enseñad';v.srcUrl=v.srcUrl||'';v.logo=v.logo||'';v.logoClear=!!v.logoClear;v.sceneImages=v.sceneImages||{};return v};
 function clearDemoData(v){
  if(!v||typeof v!='object')return seed();
  const demo={r1:'María Fernanda López',r2:'José Luis Ramírez',r3:'Carmen Rosa Aguilar',r4:'Andrés Castillo',r5:'Lucía Hernández'};
@@ -156,8 +157,8 @@ function fbGo(){try{let t=V('fcf');t=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1
 
 /* ---- Sesión ---- */
 function coordBtn(){
- if(coord){coord=false;if(tab==4)tab=0;render();if(fb&&fbUser)fb.signOut(fb.auth).catch(e=>toast('No se pudo cerrar sesión: '+e.message));return toast('Saliste del modo coordinador')}
- if(!fb)return ask('Modo Coordinador',[{id:'p',l:'PIN',t:'password',m:'numeric'}],v=>{if(v.p==S.pin){coord=true;tab=4;render();toast('Modo coordinador activado')}else{toast('PIN incorrecto');return false}},'Entrar');
+ if(coord){coord=false;if(tab==5)tab=0;render();if(fb&&fbUser)fb.signOut(fb.auth).catch(e=>toast('No se pudo cerrar sesión: '+e.message));return toast('Saliste del modo coordinador')}
+ if(!fb)return ask('Modo Coordinador',[{id:'p',l:'PIN',t:'password',m:'numeric'}],v=>{if(v.p==S.pin){coord=true;tab=5;render();toast('Modo coordinador activado')}else{toast('PIN incorrecto');return false}},'Entrar');
  modal(`<h3>Acceso de coordinador</h3><label for="cpin">PIN de la app</label><input id="cpin" class="inp" type="password" inputmode="numeric"><label for="cemail">Correo de Firebase</label><input id="cemail" class="inp" type="email" autocomplete="username"><label for="cpass">Contraseña de Firebase</label><input id="cpass" class="inp" type="password" autocomplete="current-password"><button class="btn" id="clogin">Entrar</button><button class="btn o" onclick="closeM()">Cancelar</button>`);
  $('#clogin').onclick=async()=>{
   if(V('cpin')!=S.pin)return toast('PIN incorrecto');
@@ -166,11 +167,11 @@ function coordBtn(){
    const snapshot=await fb.get(fb.ref);
    if(snapshot.exists()){S=norm(snapshot.val());remoteSnapshot=JSON.stringify(S);ls('data',remoteSnapshot);await fb.set(fb.ref,snapshot.val())}
    else{await fb.set(fb.ref,S);remoteSnapshot=JSON.stringify(S);ls('data',remoteSnapshot)}
-   coord=true;tab=4;closeM();render();migrateStoredLogo();toast('Sesión de coordinador iniciada');
+   coord=true;tab=5;closeM();render();migrateStoredLogo();toast('Sesión de coordinador iniciada');
   }catch(e){if(fbUser){fb.signOut(fb.auth).catch(err=>toast('No se pudo cerrar sesión: '+err.message));fbUser=null;coord=false;toast('La cuenta no tiene permiso para administrar la base: '+e.message)}else toast('No se pudo iniciar sesión: '+e.message)}
  };
 }
-function go(t){if(t==4&&!coord)return coordBtn();tab=t;render();scrollTo(0,0)}
+function go(t){if(t==5&&!coord)return coordBtn();tab=t;render();scrollTo(0,0)}
 
 /* ---- Acciones de lector ---- */
 function readerOwns(mid,role){return !!me&&S.masses[mid]?.roles?.[role]===me}
@@ -224,14 +225,22 @@ function tRole(){
  h+=`<div class="card"><h2>Participación de este mes</h2><table class="w-full">`+Object.entries(S.readers).map(([i,r])=>[r.name,cnt(i,ym)]).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<tr class="border-t"><td class="py-1">${esc(n)}</td><td class="text-right big" style="font-size:22px">${c}</td></tr>`).join('')+`</table></div>`;
  return h}
 
+function selectRdDate(date){rdD=date;const d=new Date(date+'T12:00');rdCal={y:d.getFullYear(),m:d.getMonth()};render()}
+function shiftRdCal(n){rdCal.m+=n;if(rdCal.m<0){rdCal.m=11;rdCal.y--}if(rdCal.m>11){rdCal.m=0;rdCal.y++}render()}
+function tReadCalendar(){
+ const first=new Date(rdCal.y,rdCal.m,1,12),days=new Date(rdCal.y,rdCal.m+1,0).getDate(),raw=first.toLocaleDateString('es',{month:'long',year:'numeric'}),month=raw[0].toUpperCase()+raw.slice(1);
+ const masses=new Set(Object.values(S.masses).map(m=>m.date).filter(Boolean)),readings=new Set(Object.keys(S.rds));let cells='<div></div>'.repeat(first.getDay());
+ for(let day=1;day<=days;day++){const date=rdCal.y+'-'+String(rdCal.m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0'),hasMass=masses.has(date),hasReadings=readings.has(date),marks=(hasMass?'<i style="background:#2E7D32"></i>':'')+(hasReadings?'<i style="background:#6A1B9A"></i>':'');const status=[hasMass?'misa programada':'',hasReadings?'lecturas publicadas':''].filter(Boolean).join(', ');cells+=`<button class="cd${date==rdD?' sel':''}${date==today?' tod':''}" onclick="selectRdDate('${date}')" aria-label="${fdS(date)}${status?': '+status:''}"><span>${day}</span><div class="flex gap-1 mt-1" style="min-height:8px">${marks}</div></button>`}
+ return`<div class="card"><h2>Lecturas del día</h2><p class="text-sm">Selecciona en el calendario la fecha de la misa.</p><div class="flex items-center justify-between my-2"><button class="btn o s" onclick="shiftRdCal(-1)" aria-label="Mes anterior">‹</button><b style="font-size:21px">${month}</b><button class="btn o s" onclick="shiftRdCal(1)" aria-label="Mes siguiente">›</button></div><div class="grid grid-cols-7 text-center text-sm" style="opacity:.7">${['D','L','M','M','J','V','S'].map(x=>`<div>${x}</div>`).join('')}</div><div class="grid grid-cols-7 gap-1 mt-1">${cells}</div><div class="flex flex-wrap gap-3 text-sm mt-3"><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2E7D32"></i> Misa programada</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#6A1B9A"></i> Lecturas publicadas</span></div></div>`
+}
 function tRead(){
- const ds=Object.keys(S.rds).sort();if(!ds.length)return`<div class="card">Aún no hay lecturas publicadas.</div>`;
- if(!rdD||!S.rds[rdD])rdD=ds.find(d=>d>=today)||ds[ds.length-1];const r=S.rds[rdD],I=dayInfo(rdD);
+ if(!rdD){const readings=Object.keys(S.rds).sort(),masses=[...new Set(Object.values(S.masses).map(m=>m.date).filter(Boolean))].sort();rdD=readings.find(d=>d>=today)||masses.find(d=>d>=today)||readings[readings.length-1]||masses[masses.length-1]||today;const d=new Date(rdD+'T12:00');rdCal={y:d.getFullYear(),m:d.getMonth()}}
+ const r=S.rds[rdD],I=dayInfo(rdD),scheduled=mList().filter(m=>m.date==rdD);
+ if(!r)return tReadCalendar()+`<div class="card"><h3>${fd(rdD)}</h3><span class="chip2">${esc(I.title)}</span>${scheduled.length?`<p class="mt-2">Hay misa programada: ${scheduled.map(m=>esc(m.time)+' h').join(', ')}.</p>`:''}<p class="mt-2">Aún no hay lecturas publicadas para esta fecha.</p>${S.srcUrl?'<button class="btn s" onclick="fetchRd()">Actualizar desde internet</button>':''}</div>`;
  const p=t=>t?`<p class="rt" style="white-space:pre-wrap">${esc(t)}</p>`:`<p class="rt" style="opacity:.55"><i>Texto pendiente: toca «Actualizar desde internet» o pégalo en el panel del coordinador.</i></p>`;
  const sc=(h,c,b)=>`<section class="rs"><h3>${h}</h3>${c?`<div class="cite">${esc(c)}</div>`:''}${b}</section>`;
  const T=x=>x&&x.t?' — '+esc(x.t):'';
- return`<div class="card"><h2>Lecturas del día</h2><span class="chip2">${esc(I.title)} · ${CN[I.k]}</span> <span class="chip2">${esc(I.s)}</span>
- <select class="inp mt-2" onchange="rdD=this.value;render()">${ds.map(d=>`<option value="${d}" ${d==rdD?'selected':''}>${fd(d)}</option>`).join('')}</select>
+ return tReadCalendar()+`<div class="card"><h3>${fd(rdD)}</h3><span class="chip2">${esc(I.title)} · ${CN[I.k]}</span> <span class="chip2">${esc(I.s)}</span>${scheduled.length?`<p class="text-sm mt-2">Misa programada: ${scheduled.map(m=>esc(m.time)+' h').join(', ')}</p>`:''}
  <button class="btn o s" onclick="fs=Math.max(15,fs-2);render()">A-</button><button class="btn o s" onclick="fs=Math.min(40,fs+2);render()">A+</button><button class="btn s" onclick="fetchRd()">Actualizar desde internet</button>
  <div class="text-sm" style="opacity:.75">Fuente: ${r.src?`<a href="${esc(r.src)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(S.srcName)}</a>`:esc(S.srcName)+' (el coordinador puede configurarla)'}</div></div>
  <div class="card" style="font-size:${fs}px;line-height:1.75">
@@ -242,8 +251,43 @@ function tRead(){
  ${r.ev&&(r.ev.c||r.ev.x)?sc('Evangelio',r.ev.c,p(r.ev.x)):''}
  ${r.of?sc('Oración de los Fieles','',p(r.of)):''}</div>
  <div class="card"><h3>Tips de proclamación</h3><ul class="list-disc pl-5"><li>Respira y haz una pausa antes de empezar y al terminar.</li><li>Lee despacio, mirando a la asamblea al final de cada frase.</li><li>Ensaya los nombres propios y las citas bíblicas con anticipación.</li><li>Di «Palabra de Dios» con voz firme y pausada.</li></ul></div>`}
+function tProfiles(){const readers=Object.entries(S.readers).sort((a,b)=>a[1].name.localeCompare(b[1].name,'es'));return`<div class="card"><h2>Perfiles de los lectores</h2><p class="text-sm">Directorio de consulta para la comunidad parroquial.</p></div>`+(readers.length?`<div class="grid grid-cols-2 gap-3">`+readers.map(([,r])=>`<div class="card text-center" style="margin:0;padding:14px">${av(r,'margin:0 auto 8px;width:96px;height:96px')}<h3>${esc(r.name)}</h3><span class="chip2" style="${r.active?'':'background:#eee;color:#555'}">${r.active?'Activo':'Inactivo'}</span></div>`).join('')+`</div>`:`<div class="card">Aún no hay perfiles de lectores.</div>`)}
 function tComm(){const y=String(new Date().getFullYear()),ym=today.slice(0,7),readers=Object.entries(S.readers);
- return tCal()+`<h2 class="mt-4">Nuestra comunidad</h2>`+(readers.length?`<div class="grid grid-cols-2 gap-3">`+readers.map(([i,r])=>`<div class="card text-center" style="margin:0;padding:12px">${av(r,'margin:0 auto 6px;width:96px;height:96px')}<b>${esc(r.name)}</b><div class="text-sm">Institución<br>${fdS(r.inst)}</div><div class="text-sm mt-1">Mes: <b>${cnt(i,ym)}</b> · Año: <b>${cnt(i,y)}</b></div></div>`).join('')+`</div>`:`<div class="card">Todavía no hay lectores registrados. Agrégalos desde Modo Coordinador.</div>`)}
+ return tCal()+`<h2 class="mt-4">Nuestra comunidad</h2>`+tActivities()+(readers.length?`<div class="grid grid-cols-2 gap-3">`+readers.map(([i,r])=>`<div class="card text-center" style="margin:0;padding:12px">${av(r,'margin:0 auto 6px;width:96px;height:96px')}<b>${esc(r.name)}</b><div class="text-sm">Institución<br>${fdS(r.inst)}</div><div class="grid grid-cols-2 gap-2 text-sm mt-2"><div>Leyó este mes<br><b>${cnt(i,ym)}</b></div><div>Leyó este año<br><b>${cnt(i,y)}</b></div><div>Cambios este año<br><b>${cT(i,'Pidió cambio')}</b></div><div>Faltas este año<br><b>${cT(i,'Faltó')}</b></div></div></div>`).join('')+`</div>`:`<div class="card">Todavía no hay lectores registrados. Agrégalos desde Modo Coordinador.</div>`) }
+function tActivities(){
+ const posts=Object.entries(S.posts||{}).filter(([,p])=>p&&p.caption).sort((a,b)=>(Number(b[1].createdAt)||0)-(Number(a[1].createdAt)||0));
+ if(!posts.length)return`<div class="card"><h3>Actividades de nuestra comunidad</h3><p class="text-sm">Aquí compartiremos fotos y momentos de las actividades parroquiales.</p></div>`;
+ return`<h3 class="mt-4">Actividades de nuestra comunidad</h3>`+posts.map(([id,p])=>`<article class="card"><div class="flex justify-between items-start gap-2"><b>${p.date?fdS(p.date):'Actividad parroquial'}</b>${coord&&(!fb||fbUser)?`<div class="flex gap-1"><button class="btn o s" onclick="openActivityComposer('${id}')">Editar</button><button class="btn o s" onclick="deleteActivity('${id}')">Eliminar</button></div>`:''}</div>${p.img?`<img src="${esc(p.img)}" alt="Foto de actividad parroquial" class="rounded-xl w-full mt-2" style="max-height:420px;object-fit:cover;cursor:zoom-in" onclick="zoom(this.src)">`:''}<p style="white-space:pre-wrap;margin-top:10px">${esc(p.caption)}</p><div class="text-sm" style="opacity:.7">Publicado por la coordinación</div></article>`).join('')
+}
+function openActivityComposer(id=''){
+ if(!coord||fb&&!fbUser)return toast('Inicia sesión como coordinador para publicar.');
+ const post=id?S.posts?.[id]:null;if(id&&!post)return toast('No se encontró esa publicación.');
+ activityEditId=id||null;const editing=!!post;
+ modal(`<h3>${editing?'Editar actividad':'Publicar actividad'}</h3><p class="text-sm">Comparte una foto y una leyenda con la comunidad. Ejemplo: «¡Viva Cristo Rey!»</p>${editing&&post.img?`<img src="${esc(post.img)}" alt="Foto actual de la actividad" class="rounded-xl w-full mb-2" style="max-height:220px;object-fit:cover">`:''}<label for="activityPhoto">${editing?'Cambiar foto (opcional)':'Foto de la actividad'}</label><input id="activityPhoto" class="inp" type="file" accept="image/*">${editing?'<p class="text-sm">Si no eliges otra foto, se conservará la actual.</p>':''}<label for="activityDate">Fecha de la actividad</label><input id="activityDate" class="inp" type="date" value="${esc(post?.date||ymd(new Date()))}"><p class="text-sm">La fecha viene seleccionada en hoy; cámbiala si la foto es de otro día.</p><label for="activityCaption">Leyenda</label><textarea id="activityCaption" class="inp" rows="4" maxlength="500" placeholder="Ej. ¡Viva Cristo Rey! Celebramos juntos...">${esc(post?.caption||'')}</textarea><p class="text-sm">La foto se optimizará para publicarse y verse bien en el celular.</p><button class="btn" id="publishActivity" onclick="publishActivity()">${editing?'Guardar cambios':'Publicar'}</button><button class="btn o" onclick="closeM()">Cancelar</button>`)
+}
+async function publishActivity(){
+ if(activityBusy)return;
+ if(!coord||fb&&!fbUser)return toast('Inicia sesión como coordinador para publicar.');
+ const post=activityEditId&&S.posts?.[activityEditId],input=$('#activityPhoto'),file=input&&input.files[0],date=$('#activityDate')?.value,caption=$('#activityCaption')?.value.trim();
+ if(activityEditId&&!post)return toast('Esta publicación ya no existe. Actualiza la página e inténtalo de nuevo.');
+ if(!file&&!post?.img)return toast('Selecciona una foto para la actividad.');
+ if(file&&!file.type.startsWith('image/'))return toast('Selecciona un archivo de imagen.');
+ if(file&&file.size>10*1024*1024)return toast('La foto supera el límite de 10 MB.');
+ if(!date)return toast('Selecciona la fecha de la actividad.');
+ if(!caption)return toast('Escribe una leyenda para la foto.');
+ activityBusy=true;const button=$('#publishActivity');if(button){button.disabled=true;button.textContent='Preparando foto…'}
+ try{
+  let image=post?.img||'';
+  if(file)image=await new Promise((resolve,reject)=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const context=canvas.getContext('2d');if(!context)throw new Error('No se pudo preparar la foto.');context.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.75))}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('No se pudo leer la foto.'))};img.src=url});
+  const editing=!!activityEditId,id=activityEditId||nid('p');S.posts=S.posts||{};S.posts[id]={...(post||{}),caption,img:image,date,createdAt:post?.createdAt||Date.now(),updatedAt:Date.now()};activityEditId=null;save(editing?'Actividad actualizada':'Actividad publicada');closeM();tab=4;render();scrollTo(0,0)
+ }catch(e){toast('No se pudo publicar la foto: '+(e&&e.message?e.message:'error desconocido'))}
+ finally{activityBusy=false;const button=$('#publishActivity');if(button){button.disabled=false;button.textContent=activityEditId?'Guardar cambios':'Publicar'}}
+}
+function deleteActivity(id){
+ if(!coord||fb&&!fbUser)return toast('Inicia sesión como coordinador para eliminar publicaciones.');
+ if(!S.posts?.[id])return;
+ sure('¿Eliminar esta publicación de la comunidad?',()=>{delete S.posts[id];save('Publicación eliminada')})
+}
 
 /* ---- Coordinador ---- */
 function saveMass(){const id=ed.mass||nid('m');const m=S.masses[id]||{st:{}};m.date=V('md');m.time=V('mt');m.lit=V('ml');if(!m.date)return toast('Elige la fecha');m.roles={};for(const k in ROLES)m.roles[k]=V('mr_'+k);m.st=m.st||{};S.masses[id]=m;ed.mass=id;save('Misa guardada')}
@@ -251,9 +295,18 @@ function delMass(){if(!ed.mass)return;sure('¿Eliminar esta misa?',()=>{delete S
 function logRole(mid,k,t){const m=S.masses[mid],rid=m.roles[k];if(!rid)return;if(Object.values(S.logs).some(l=>l.mid==mid&&l.mr==k&&l.rid==rid&&(l.type=='Leyó'||l.type=='Faltó'||l.type=='Cubrió')))return;S.logs[nid('l')]={rid,date:m.date,time:m.time,role:ROLES[k],type:t,note:t=='Faltó'?'Registrado por el coordinador':'',mid,mr:k}}
 function falta(mid,k){setRole(mid,k,'Faltó')}
 function setRole(mid,k,t){const m=S.masses[mid],rid=m.roles[k];if(!rid)return toast('Esa misa no tiene lector asignado en '+ROLES[k]);if(t=='Leyó'&&Object.values(S.logs).some(l=>l.mid==mid&&l.mr==k&&l.rid==rid&&l.type=='Cubrió'))return toast('Ya cuenta como lectura (cubrió el turno)');for(const i in S.logs){const l=S.logs[i];if(l.mid==mid&&l.mr==k&&(l.type=='Leyó'||l.type=='Faltó'))delete S.logs[i]}S.logs[nid('l')]={rid,date:m.date,time:m.time,role:ROLES[k],type:t,note:t=='Faltó'?'Registrado por el coordinador':'',mid,mr:k};save(rn(rid)+': '+t)}
+function delRd(){const d=ed.rd;if(!d||!S.rds[d])return toast('Selecciona una fecha con lecturas guardadas.');sure('¿Eliminar todas las lecturas del '+fdS(d)+'?',()=>{delete S.rds[d];if(rdD==d)rdD=null;ed.rd=null;save('Lecturas eliminadas del '+fdS(d))})}
+function clearTestHistory(){if(!coord||fb&&!fbUser)return toast('Esta acción requiere iniciar sesión como coordinador.');const logs=Object.keys(S.logs||{}).length,masses=Object.keys(S.masses||{}).length;if(!logs&&!masses)return toast('No hay historial ni estados de misas que reiniciar.');sure(`Se borrarán ${logs} registros del historial y se reiniciarán a «Pendiente» los estados de ${masses} misas. Se conservarán lectores, horarios, lecturas litúrgicas y datos de la parroquia. ¿Continuar?`,()=>{S.logs={};for(const m of Object.values(S.masses)){m.st={};for(const k of Object.keys(ROLES))m.st[k]='Pendiente'}save('Historial borrado; estados de turnos reiniciados')})}
 function done(mid){let n=0;for(const k in ROLES){const b=Object.keys(S.logs).length;logRole(mid,k,'Leyó');if(Object.keys(S.logs).length>b)n++}S.masses[mid].done=true;save('Misa realizada: +1 lectura a '+n+' lector(es)')}
 function manual(){const r=V('xr');if(!r||!V('xd'))return toast('Elige lector y fecha');S.logs[nid('l')]={rid:r,date:V('xd'),time:V('xh')||'08:00',role:V('xo'),type:V('xt'),note:V('xn')};save('Agregado a la bitácora de '+rn(r))}
-function saveRd(){const d=V('rdd');if(!d)return toast('Elige la fecha');S.rds[d]={...(S.rds[d]||{}),mon:V('rd_m'),l1:{t:V('rd_1t'),c:V('rd_1c'),x:V('rd_1x')},sal:{c:V('rd_sc'),a:V('rd_sa'),x:V('rd_sx')},l2:{t:V('rd_2t'),c:V('rd_2c'),x:V('rd_2x')},ev:{t:'',c:V('rd_ec'),x:V('rd_ex')},of:V('rd_o')};rdD=d;ed.rd=d;save('Lecturas guardadas')}
+function saveRd(){
+ const d=V('rdd'),source=ed.rd;if(!d)return toast('Elige la fecha');
+ if(source&&source!==d&&!S.rds[source])return toast('Las lecturas de la fecha original ya no están disponibles. Actualiza la página e inténtalo de nuevo.');
+ const base=source&&source!==d?S.rds[source]:S.rds[d]||{},record={...base,mon:V('rd_m'),l1:{t:V('rd_1t'),c:V('rd_1c'),x:V('rd_1x')},sal:{c:V('rd_sc'),a:V('rd_sa'),x:V('rd_sx')},l2:{t:V('rd_2t'),c:V('rd_2c'),x:V('rd_2x')},ev:{t:'',c:V('rd_ec'),x:V('rd_ex')},of:V('rd_o')};
+ const moving=!!source&&source!==d,commit=()=>{S.rds[d]=record;if(moving)delete S.rds[source];rdD=d;ed.rd=d;save(moving?'Lecturas movidas a '+fdS(d):'Lecturas guardadas')};
+ if(d!==source&&S.rds[d])return sure(`Ya hay lecturas publicadas para ${fdS(d)}. Si continúas, se reemplazarán con estas lecturas${moving?' y se quitarán de '+fdS(source):''}. ¿Continuar?`,commit);
+ commit()
+}
 async function coordMon(i){const f=i.files&&i.files[0];if(!V('nd'))return toast('Elige la fecha');const d=V('nd'),h=V('nh')||'08:00',r=V('nr'),n=V('nn'),img=f?await comp(f):'';S.mons[nid('n')]={date:d,time:h,rid:r,note:n,img};save('Monición guardada')}
 function delMon(id){sure('¿Borrar esta monición?',()=>{delete S.mons[id];save('Monición borrada')})}
 function saveRdr(){const n=V('rn').trim();if(!n)return toast('Escribe el nombre del lector');const id=ed.rdr||nid('r');const o=S.readers[id]||{photo:''};o.name=n;o.inst=V('ri')||today;o.active=V('ra')=='1';S.readers[id]=o;ed.rdr=null;save('Lector guardado')}
@@ -262,11 +315,13 @@ function wa(){let t=`📖 *MINISTERIO DE LECTORES*\n⛪ ${S.parish}\n`,last='';u
 
 function tCoord(){
  const M=ed.mass?S.masses[ed.mass]:null,R=ed.rd?S.rds[ed.rd]:null,Q=ed.rdr?S.readers[ed.rdr]:null;
+ const activeReaders=Object.values(S.readers).filter(r=>r.active).length,totalReaders=Object.keys(S.readers).length;
  const sec=(t,b)=>`<details class="card" open><summary class="h2" style="cursor:pointer"><h2 style="display:inline">${t}</h2></summary>${b}</details>`;
  let h=`<div class="card"><h2>Modo Coordinador</h2><p class="text-sm">Los lectores pueden confirmar turnos o pedir cambios sin iniciar sesión. Como no tienen cuenta propia, cualquiera podría usar el nombre de otro lector.</p><label>Nombre de la parroquia</label><input class="inp" id="pn" value="${esc(S.parish)}"><div class="flex items-center flex-wrap gap-2 my-2">${S.logo?`<span class="logo-frame preview"><img src="${S.logo}" class="logo" alt="Logo actual"></span>`:''}<label class="btn o s">Subir logo de la iglesia<input type="file" accept="image/*" hidden onchange="upLogo(this)"></label>${S.logo?'<button class="btn o s" onclick="rmLogo()">Quitar logo</button>':''}</div><p class="brand-note">${fb?'El logo se sincroniza para los usuarios conectados a esta base de Firebase.':'Conecta la misma base de Firebase en los dispositivos de los usuarios para compartir el logo.'}</p>
  <h3 class="mt-4">Fondo por tiempo litúrgico</h3><p class="text-sm">Sube una imagen para cada temporada. La página cambiará al tiempo seleccionado.</p>
  ${Object.keys(LIT).map(k=>`<div class="border-t py-3"><div class="flex justify-between items-center gap-2"><b>${LIT[k][0]}</b><span class="chip2" style="background:${LIT[k][1]}">${k=='adv'?'Morado':k=='pas'?'Dorado':k=='pen'?'Rojo':'Verde'}</span></div>${S.sceneImages[k]?`<img src="${S.sceneImages[k]}" class="rounded-xl w-full mt-2" style="height:120px;object-fit:cover" alt="Fondo ${esc(LIT[k][0])}">`:''}<label class="btn o s mt-2">Subir imagen<input type="file" accept="image/*" hidden onchange="upScene(this,'${k}')"></label>${S.sceneImages[k]?`<button class="btn o s" onclick="rmScene('${k}')">Quitar</button>`:''}</div>`).join('')}
  <label>PIN</label><input class="inp" id="pp" value="${esc(S.pin)}" inputmode="numeric"><button class="btn" onclick="S.parish=V('pn');S.pin=V('pp')||'1234';save('Datos guardados')">Guardar</button><button class="btn o" onclick="wa()">Copiar rol para WhatsApp</button></div>`;
+ h+=sec('Actividades de la comunidad',`<p>Publica fotos y leyendas para que todos las vean en la pestaña Comunidad.</p><button class="btn" onclick="openActivityComposer()">📷 Publicar actividad</button>${Object.entries(S.posts||{}).sort((a,b)=>(Number(b[1]?.createdAt)||0)-(Number(a[1]?.createdAt)||0)).map(([id,p])=>`<div class="flex justify-between items-center gap-2 border-t py-2"><span>${p.date?fdS(p.date):'Actividad'} · ${esc((p.caption||'').slice(0,55))}</span><div class="flex gap-1"><button class="btn o s" onclick="openActivityComposer('${id}')">Editar</button><button class="btn o s" onclick="deleteActivity('${id}')">Eliminar</button></div></div>`).join('')||'<p class="text-sm mt-2">Aún no hay publicaciones.</p>'}`);
  h+=sec('Asignar rol del domingo',`<select class="inp" onchange="ed.mass=this.value||null;render()"><option value="">+ Nueva misa</option>${mList().map(m=>`<option value="${m.i}" ${m.i==ed.mass?'selected':''}>${fdS(m.date)} ${m.time}</option>`).join('')}</select>
  <input class="inp" type="date" id="md" value="${M?.date||sun(0)}"><input class="inp" type="time" id="mt" value="${M?.time||'08:00'}"><select class="inp" id="ml">${opts(litNames,M?.lit||eff())}</select>
  ${Object.keys(ROLES).map(k=>`<label>${ROLES[k]}</label><select class="inp" id="mr_${k}">${rOpts(M?.roles[k])}</select>`).join('')}
@@ -275,17 +330,19 @@ function tCoord(){
  h+=sec('Registrar asistencia, falta o cambio de una misa',AT?`<select class="inp" onchange="ed.att=this.value;render()">${mList().map(m=>`<option value="${m.i}" ${m.i==AT.i?'selected':''}>${fdS(m.date)} · ${m.time} h</option>`).join('')}</select>`+Object.keys(ROLES).map(k=>{const rid=AT.roles[k],lg=Object.values(S.logs).find(l=>l.mid==AT.i&&l.mr==k&&l.rid==rid&&(l.type=='Leyó'||l.type=='Faltó'||l.type=='Cubrió'));return`<div class="border-t py-2"><div class="flex justify-between gap-2"><span>${ROLES[k]}<br><b>${esc(rn(rid))}</b></span>${lg?bd(lg.type):'<span class="text-sm">Sin registrar</span>'}</div><button class="btn s" onclick="setRole('${AT.i}','${k}','Leyó')">Leyó</button><button class="btn o s" onclick="setRole('${AT.i}','${k}','Faltó')">Faltó</button></div>`}).join('')+`<button class="btn mt-2" onclick="done('${AT.i}')">Marcar misa realizada (+1 a quienes falten)</button>`:'<p>Primero crea una misa.</p>');
  h+=sec('Registrar falta o cambio manual',`<select class="inp" id="xr">${rOpts()}</select><select class="inp" id="xt"><option>Faltó</option><option>Pidió cambio</option><option>Leyó</option><option>Cubrió</option></select><input class="inp" type="date" id="xd" value="${today}"><input class="inp" type="time" id="xh" value="08:00"><select class="inp" id="xo">${Object.values(ROLES).map(r=>`<option>${r}</option>`).join('')}</select><input class="inp" id="xn" placeholder="Motivo o nota"><button class="btn" onclick="manual()">Agregar a la bitácora</button>`);
  h+=sec('Lecturas (fuente en internet)',`<label>Nombre de la fuente</label><input class="inp" id="sn" value="${esc(S.srcName)}"><label>Dirección (URL) de las lecturas. Puedes usar {fecha} para AAAA-MM-DD</label><input class="inp" id="su" value="${esc(S.srcUrl)}" placeholder="https://..."><button class="btn o" onclick="saveSrc()">Guardar fuente</button>
- <hr class="my-3"><label>Fecha</label><input class="inp" type="date" id="rdd" value="${ed.rd||sun(2)}">
+ <hr class="my-3"><label>Editar o eliminar lecturas publicadas por fecha</label><select class="inp" onchange="ed.rd=this.value||null;render()"><option value="">Nueva fecha</option>${Object.keys(S.rds).sort().map(d=>`<option ${d==ed.rd?'selected':''} value="${d}">${fdS(d)}</option>`).join('')}</select><p class="text-sm">Para corregir una fecha, selecciona las lecturas guardadas, cambia la fecha de abajo y pulsa «Publicar lecturas». Se moverán a la nueva fecha; la anterior se quitará. Si ya hay lecturas en la fecha nueva, se pedirá confirmación.</p><label>Fecha</label><input class="inp" type="date" id="rdd" value="${ed.rd||sun(2)}">
+ <label>Importar desde PDF escaneado</label><p class="text-sm">PDF de hasta 50 MB y 20 páginas. El OCR se procesa en este dispositivo; no guardamos ni subimos el PDF. Revisa el resultado y pulsa «Publicar lecturas».</p>
+ <label class="btn o s inline-block">Elegir PDF<input type="file" accept="application/pdf,.pdf" hidden ${pdfBusy?'disabled':''} onchange="importPdf(this)"></label><p id="pdfImportStatus" class="text-sm" role="status">${esc(pdfStatus)}</p>
  <label>Importar: pega el texto copiado de la página (con los títulos «Primera lectura», «Salmo», «Evangelio»)</label><textarea class="inp" id="rd_p" rows="5"></textarea><button class="btn" onclick="importPaste()">Importar lecturas</button>
- <hr class="my-3"><select class="inp" onchange="ed.rd=this.value||null;render()"><option value="">Editar a mano: nueva fecha</option>${Object.keys(S.rds).sort().map(d=>`<option ${d==ed.rd?'selected':''} value="${d}">${fdS(d)}</option>`).join('')}</select>
  <textarea class="inp" id="rd_m" rows="2" placeholder="Monición de entrada">${esc(R?.mon)}</textarea>
  <input class="inp" id="rd_1t" placeholder="1.ª lectura: título pastoral" value="${esc(R?.l1?.t)}"><input class="inp" id="rd_1c" placeholder="Cita" value="${esc(R?.l1?.c)}"><textarea class="inp" id="rd_1x" rows="4" placeholder="Texto">${esc(R?.l1?.x)}</textarea>
  <input class="inp" id="rd_sc" placeholder="Salmo (cita)" value="${esc(R?.sal?.c)}"><input class="inp" id="rd_sa" placeholder="Antífona" value="${esc(R?.sal?.a)}"><textarea class="inp" id="rd_sx" rows="3" placeholder="Texto del salmo">${esc(R?.sal?.x)}</textarea>
  <input class="inp" id="rd_2t" placeholder="2.ª lectura: título" value="${esc(R?.l2?.t)}"><input class="inp" id="rd_2c" placeholder="Cita" value="${esc(R?.l2?.c)}"><textarea class="inp" id="rd_2x" rows="4" placeholder="Texto">${esc(R?.l2?.x)}</textarea>
  <input class="inp" id="rd_ec" placeholder="Evangelio (cita)" value="${esc(R?.ev?.c)}"><textarea class="inp" id="rd_ex" rows="4" placeholder="Texto del Evangelio">${esc(R?.ev?.x)}</textarea>
- <textarea class="inp" id="rd_o" rows="3" placeholder="Oración de los Fieles">${esc(R?.of)}</textarea><button class="btn" onclick="saveRd()">Publicar lecturas</button>`);
+ <textarea class="inp" id="rd_o" rows="3" placeholder="Oración de los Fieles">${esc(R?.of)}</textarea><button class="btn" onclick="saveRd()">Publicar lecturas</button>${R?'<button class="btn o" onclick="delRd()">Eliminar lecturas de esta fecha</button>':''}`);
  h+=sec('Moniciones por fecha',`<input class="inp" type="date" id="nd" value="${sun(0)}"><input class="inp" type="time" id="nh" value="08:00"><select class="inp" id="nr">${rOpts(me)}</select><textarea class="inp" id="nn" rows="2" placeholder="Texto o nota"></textarea><label class="btn block text-center">Subir foto y guardar<input type="file" accept="image/*" hidden onchange="coordMon(this)"></label><button class="btn o" onclick="coordMon({files:[]})">Guardar solo texto</button>`+Object.entries(S.mons).map(([i,n])=>`<div class="flex justify-between border-t py-1"><span>${fdS(n.date)} · ${esc(rn(n.rid))}</span><button class="btn o s" onclick="delMon('${i}')">Borrar</button></div>`).join(''));
- h+=sec('Gestión de lectores',`<select class="inp" onchange="ed.rdr=this.value||null;render()"><option value="">+ Nuevo lector</option>${Object.entries(S.readers).map(([i,r])=>`<option value="${i}" ${i==ed.rdr?'selected':''}>${esc(r.name)}</option>`).join('')}</select><input class="inp" id="rn" placeholder="Nombre completo" value="${esc(Q?.name)}"><label>Fecha de institución</label><input class="inp" type="date" id="ri" value="${Q?.inst||today}"><select class="inp" id="ra"><option value="1">Activo</option><option value="0" ${Q&&!Q.active?'selected':''}>Inactivo</option></select><button class="btn" onclick="saveRdr()">Guardar lector</button>`);
+ h+=sec('Gestión de lectores',`<p class="chip2">Lectores activos: <b>${activeReaders}</b> de ${totalReaders}</p><select class="inp" onchange="ed.rdr=this.value||null;render()"><option value="">+ Nuevo lector</option>${Object.entries(S.readers).map(([i,r])=>`<option value="${i}" ${i==ed.rdr?'selected':''}>${esc(r.name)}</option>`).join('')}</select><input class="inp" id="rn" placeholder="Nombre completo" value="${esc(Q?.name)}"><label>Fecha de institución</label><input class="inp" type="date" id="ri" value="${Q?.inst||today}"><select class="inp" id="ra"><option value="1">Activo</option><option value="0" ${Q&&!Q.active?'selected':''}>Inactivo</option></select><button class="btn" onclick="saveRdr()">Guardar lector</button>`);
+ h+=sec('Limpieza de pruebas',`<p>Elimina toda la bitácora y reinicia a «Pendiente» los estados de las misas. Conserva los lectores, las misas programadas, las lecturas litúrgicas y los datos de la parroquia.</p><button class="btn o" style="border-color:#b91c1c;color:#b91c1c" onclick="clearTestHistory()">Eliminar historial y reiniciar turnos</button>`);
  return h}
 
 const mix=(h,w,p)=>{const n=parseInt(h.slice(1),16);return'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(w-v)*p).toString(16).padStart(2,'0')).join('')};
@@ -347,15 +404,58 @@ function tCal(){
  <div class="card"><h3>Colores litúrgicos</h3>${sw('#2E7D32','Verde','Tiempo Ordinario: esperanza y crecimiento en la fe.')}${sw('#6A1B9A','Morado','Adviento y Cuaresma: preparación y conversión.')}${sw('#fff','Blanco','Navidad, Pascua y fiestas del Señor y de la Virgen: alegría y gloria.')}${sw('#C62828','Rojo','Domingo de Ramos, Viernes Santo, Pentecostés, apóstoles y mártires.')}<p class="text-sm" style="opacity:.7">Fiestas locales o trasladadas pueden variar según la diócesis: confirma con tu párroco.</p></div>`}
 const CN={ord:'verde',adv:'morado',pas:'dorado',pen:'rojo'};
 const litNames=Object.fromEntries(Object.entries(LIT).map(([k,v])=>[k,v[0]]));
-const IC=['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path d="M2 5c4-1 8-1 10 1 2-2 6-2 10-1v14c-4-1-8-1-10 1-2-2-6-2-10-1z"/><path d="M12 6v14"/>','<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 1.5 5 5"/>','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'];
+const IC=['<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path d="M2 5c4-1 8-1 10 1 2-2 6-2 10-1v14c-4-1-8-1-10 1-2-2-6-2-10-1z"/><path d="M12 6v14"/>','<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.5-2 1.8-3 3.5-3s3 1 3.5 3M15 9h3M15 13h3M15 17h3"/>','<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 1.5 5 5"/>','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'];
 
 /* ---- Lecturas desde internet ---- */
 function parseRd(t){t=t.replace(/\r/g,'').replace(/[ \t\u00a0]+/g,' ');
- const K=[['l1',/primera lectura/i],['sal',/salmo( responsorial)?/i],['l2',/segunda lectura/i],['ev',/evangelio/i]],P=[];let p=0;
+ const K=[['l1',/primera\s+lectura/i],['sal',/salmo(?:\s+responsorial)?/i],['l2',/segunda\s+lectura/i],['ev',/evangelio/i],['of',/oraci[oó]n\s+de\s+los\s+fieles/i]],P=[];let p=0;
  for(const[k,re]of K){const m=re.exec(t.slice(p));if(m){P.push([k,p+m.index,m[0].length]);p+=m.index+m[0].length}}
  if(!P.length)return null;const o={};
- P.forEach(([k,st,n],i)=>{const e=i+1<P.length?P[i+1][1]:t.length,ls=t.slice(st+n,e).split('\n').map(x=>x.trim()).filter(Boolean),c=ls.shift()||'',x=ls.join('\n'),a=(x.match(/^R\.?\s*(.+)$/m)||[])[1]||'';o[k]=k=='sal'?{c,a,x}:{t:'',c,x}});
+ P.forEach(([k,st,n],i)=>{const e=i+1<P.length?P[i+1][1]:t.length,ls=t.slice(st+n,e).split('\n').map(x=>x.trim()).filter(Boolean),c=ls.shift()||'',x=ls.join('\n'),a=(x.match(/^R\.?\s*(.+)$/m)||[])[1]||'';o[k]=k=='sal'?{c,a,x}:k=='of'?[c,x].filter(Boolean).join('\n'):{t:'',c,x}});
  return o}
+function setPdfStatus(text){pdfStatus=text;const e=$('#pdfImportStatus');if(e)e.textContent=text}
+function loadScriptOnce(url,ready,message,which){if(ready())return Promise.resolve();if(which==='pdf'&&pdfjsPromise)return pdfjsPromise;if(which==='ocr'&&ocrPromise)return ocrPromise;let p;p=new Promise((resolve,reject)=>{const s=document.createElement('script'),fail=()=>{if(which==='pdf'&&pdfjsPromise===p)pdfjsPromise=null;if(which==='ocr'&&ocrPromise===p)ocrPromise=null;s.remove();reject(new Error(message))};s.src=url;s.onload=()=>ready()?resolve():fail();s.onerror=fail;document.head.appendChild(s)});if(which==='pdf')pdfjsPromise=p;else ocrPromise=p;return p}
+async function importPdf(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!coord)return toast('Inicia sesión como coordinador para importar lecturas.');
+ const d=V('rdd');if(!d)return toast('Elige la fecha antes de importar el PDF.');
+ if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')return toast('Selecciona un archivo PDF.');
+ if(file.size>50*1024*1024)return toast('El PDF supera el límite de 50 MB.');
+ if(pdfBusy)return toast('Ya se está procesando un PDF.');
+ pdfBusy=true;setPdfStatus('Preparando el PDF…');render();
+ let doc=null,worker=null;
+ try{
+  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib,'No se pudo cargar el lector de PDF. Revisa tu conexión a internet.','pdf');
+  const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const data=new Uint8Array(await file.arrayBuffer());doc=await lib.getDocument({data}).promise;
+  if(doc.numPages>20)throw new Error('El PDF tiene más de 20 páginas. Divídelo y prueba con un archivo más corto.');
+  let text='';
+  for(let n=1;n<=doc.numPages;n++){
+   setPdfStatus(`Leyendo página ${n} de ${doc.numPages}…`);
+   const page=await doc.getPage(n),content=await page.getTextContent();
+   const pageText=content.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').replace(/[ \t]+\n/g,'\n').trim();
+   if(pageText.length>=35){text+='\n'+pageText;continue}
+   if(!worker){
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',()=>!!window.Tesseract,'No se pudo cargar el OCR. Revisa tu conexión a internet.','ocr');
+    worker=await window.Tesseract.createWorker('spa');
+   }
+   const base=page.getViewport({scale:1}),scale=Math.min(3,2600/Math.max(base.width,base.height)),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const result=await worker.recognize(canvas);text+='\n'+result.data.text;
+   canvas.width=0;canvas.height=0;
+  }
+  const parsed=parseRd(text);
+  if(!parsed||!Object.keys(parsed).length)throw new Error('No reconocí los encabezados de lecturas. Revisa que el PDF se lea con claridad o usa el campo para pegar texto.');
+  if(worker){await worker.terminate();worker=null}
+  const found=Object.keys(parsed).length;ed.rd=d;rdD=d;pdfBusy=false;pdfStatus=`OCR reconoció ${found} apartado(s). Revisa el resultado y pulsa «Publicar lecturas».`;
+  render();
+  const fields={l1:{t:'rd_1t',c:'rd_1c',x:'rd_1x'},sal:{c:'rd_sc',a:'rd_sa',x:'rd_sx'},l2:{t:'rd_2t',c:'rd_2c',x:'rd_2x'},ev:{c:'rd_ec',x:'rd_ex'},of:{value:'rd_o'}};
+  for(const[k,parts]of Object.entries(fields)){if(!Object.prototype.hasOwnProperty.call(parsed,k))continue;if(k==='of'){const e=$('#'+parts.value);if(e)e.value=parsed[k];continue}for(const[sub,id]of Object.entries(parts)){const e=$('#'+id);if(e&&parsed[k][sub]!==undefined)e.value=parsed[k][sub]}}
+  setPdfStatus(pdfStatus);toast(`OCR reconoció ${found} apartado(s). Revisa las lecturas antes de publicarlas.`);
+ }catch(e){pdfBusy=false;pdfStatus='No se pudo completar la importación.';render();toast('No se pudo procesar el PDF: '+(e&&e.message?e.message:'error desconocido'))}
+ finally{if(worker)worker.terminate().catch(e=>console.warn('No se pudo cerrar el OCR:',e));if(doc)doc.destroy().catch(e=>console.warn('No se pudo cerrar el PDF:',e))}
+}
 async function fetchRd(){const u=S.srcUrl;if(!u)return toast('Primero configura la dirección de la fuente en el Panel Coordinador > Lecturas.');
  const url=u.replace(/\{fecha\}/g,rdD),get=async x=>{const r=await fetch(x);if(!r.ok)throw 0;return r.text()};let t;
  try{t=await get(url)}catch(e){try{t=await get('https://api.allorigins.win/raw?url='+encodeURIComponent(url))}catch(e2){return toast('No se pudo leer la fuente. Copia el texto de la página y pégalo en Panel Coordinador > Importar lecturas.')}}
@@ -371,13 +471,13 @@ function render(){
  const custom=S.sceneImages?.[L];
  st.setProperty('--scene',custom?`url("${custom}")`:`url("liturgico-nacimiento-hd.jpeg")`);
  document.querySelector('meta[name=theme-color]').content=c;
- $('#par').textContent=S.parish;const lg=$('#logo'),lf=$('#logoframe');if(S.logo){lg.src=S.logo;lg.hidden=false;lf.hidden=false}else{lg.hidden=true;lf.hidden=true}$('#seas').textContent=(S.lit=='auto'?seasonX(today).n:LIT[L][0])+' · '+CN[L];$('#hoy').textContent='Hoy celebramos: '+dayInfo(today).title+'  ›';
+ $('#par').textContent=S.parish;const lg=$('#logo'),lf=$('#logoframe');if(S.logo){lg.src=S.logo;lg.hidden=false;lf.hidden=false}else{lg.hidden=true;lf.hidden=true}const activeCount=Object.values(S.readers).filter(r=>r.active).length;$('#activeCount').textContent=activeCount+' '+(activeCount==1?'lector activo':'lectores activos');$('#seas').textContent=(S.lit=='auto'?seasonX(today).n:LIT[L][0])+' · '+CN[L];$('#hoy').textContent='Hoy celebramos: '+dayInfo(today).title+'  ›';
  $('#lit').innerHTML=`<option value="auto" ${S.lit=='auto'?'selected':''}>Automático (calendario)</option>`+opts(litNames,S.lit);
  $('#who').innerHTML=`<option value="">¿Quién eres?</option>`+Object.entries(S.readers).map(([k,r])=>`<option value="${k}" ${k==me?'selected':''}>${esc(r.name)}</option>`).join('');
  $('#cb').textContent=coord?'Salir de coordinador':'Modo Coordinador';
  $('#fbb').textContent=fbReady?'● Sincronizado':fbError?'Error de Firebase':fb?'Conectando…':'Conectar Firebase';
- $('#main').innerHTML=[tProfile,tRole,tRead,tComm,tCoord][tab]();
- $('#nav').innerHTML=['Perfil','Rol','Lecturas','Comunidad','Coordinador'].map((t,i)=>`<button class="${i==tab?'on':''}" onclick="go(${i})"><svg viewBox="0 0 24 24">${IC[i]}</svg>${t}</button>`).join('')}
+ $('#main').innerHTML=[tProfile,tRole,tRead,tProfiles,tComm,tCoord][tab]();
+ $('#nav').innerHTML=['Perfil','Rol','Lecturas','Perfiles','Comunidad','Coordinador'].map((t,i)=>`<button class="${i==tab?'on':''}" onclick="go(${i})"><svg viewBox="0 0 24 24">${IC[i]}</svg>${t}</button>`).join('')}
 render();
 try{conn(JSON.parse(ls('cfg'))||FIREBASE_CONFIG)}catch(e){conn(FIREBASE_CONFIG)}
 </script></body></html>po

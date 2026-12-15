@@ -77,7 +77,7 @@ const fd=d=>new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'nu
 const fdF=d=>{const t=new Date(d+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',','');return t[0].toUpperCase()+t.slice(1)};
 const fdS=d=>new Date(d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
 const bd=t=>`<span class="bd" style="background:${BC[t]||'#666'}">${esc(t)}</span>`;
-let S,me=ls('me'),mon=0,coord=false,tab=0,yr=new Date().getFullYear(),flt='Todos',fs=20,rdD=null,rdCal={y:new Date().getFullYear(),m:new Date().getMonth()},fb=null,fbUser=null,fbReady=false,fbError=false,remoteSnapshot=null,ed={},pdfBusy=false,pdfStatus='',pdfjsPromise=null,ocrPromise=null;
+let S,me=ls('me'),mon=0,coord=false,tab=0,yr=new Date().getFullYear(),flt='Todos',fs=20,rdD=null,historyDate=today,rdCal={y:new Date().getFullYear(),m:new Date().getMonth()},fb=null,fbUser=null,fbReady=false,fbError=false,remoteSnapshot=null,ed={},pdfBusy=false,pdfStatus='',pdfjsPromise=null,ocrPromise=null;
 let activityBusy=false,activityEditId=null;
 
 function seed(){
@@ -223,15 +223,61 @@ function removeMonPage(mid,index){
 }
 function confirmT(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes confirmar un turno asignado a ese lector.');if((S.masses[mid].st[role]||'Pendiente')!='Pendiente')return toast('Ese turno ya no está pendiente.');readerAction({['masses/'+mid+'/st/'+role]:'Confirmado'},'Asistencia confirmada. ¡Gracias!')}
 function unconfirmT(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes cambiar tu propio turno.');if(S.masses[mid].st[role]!='Confirmado')return toast('Ese turno ya no está confirmado.');readerAction({['masses/'+mid+'/st/'+role]:'Pendiente'},'Confirmación deshecha')}
-function reqSwap(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes pedir cambio para un turno asignado a ese lector.');if(S.masses[mid].st[role]=='Busca Reemplazo')return toast('Ya se pidió un reemplazo para ese turno.');ask('Solicitar reemplazo',[{id:'n',l:'Motivo',t:'area',ph:'Ej. viaje, enfermedad…',max:300}],v=>{const m=S.masses[mid],id=nid('l'),updates={};if(!readerOwns(mid,role))return toast('Ese turno ya no está asignado a ese lector.');updates['masses/'+mid+'/st/'+role]='Busca Reemplazo';updates['logs/'+id]={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Pidió cambio',note:v.n,mid,mr:role};readerAction(updates,'Solicitud de cambio enviada.')},'Solicitar')}
+function reqSwap(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes pedir cambio para un turno asignado a ese lector.');ask('Solicitar reemplazo',[{id:'n',l:'Motivo',t:'area',ph:'Ej. viaje, enfermedad…',max:300}],v=>{const m=S.masses[mid],id=nid('l'),updates={};if(!readerOwns(mid,role))return toast('Ese turno ya no está asignado a ese lector.');updates['masses/'+mid+'/st/'+role]='Busca Reemplazo';for(const [logId,l] of Object.entries(S.logs||{}))if(l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Pidió cambio')updates['logs/'+logId]=null;updates['logs/'+id]={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Pidió cambio',note:v.n,mid,mr:role};readerAction(updates,'Solicitud de cambio enviada.')},'Solicitar')}
 function cancelSwap(mid,role){if(!readerOwns(mid,role))return toast('Solo puedes cancelar tu propia solicitud.');if(S.masses[mid].st[role]!='Busca Reemplazo')return toast('No hay una solicitud pendiente para ese turno.');const updates={['masses/'+mid+'/st/'+role]:'Pendiente'};for(const [i,l] of Object.entries(S.logs))if(l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Pidió cambio')updates['logs/'+i]=null;readerAction(updates,'Solicitud de cambio cancelada.')}
-function cover(mid,role){const m=S.masses[mid],prev=m.roles[role];m.roles[role]=me;m.st[role]='Confirmado';S.logs[nid('l')]={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Cubrió',note:'Cubrió a '+rn(prev),mid,mr:role};save('¡Gracias! Quedaste asignado a este turno')}
+function cover(mid,role){
+ if(!me||!S.readers[me])return toast('Primero elige quién eres arriba.');
+ const m=S.masses[mid];if(!m)return toast('Esta misa ya no está disponible.');
+ if(m.st?.[role]!='Busca Reemplazo')return toast('Este turno ya no está buscando reemplazo.');
+ if(m.roles?.[role]==me)return toast('Ese turno ya te está asignado.');
+ const previousRid=m.roles?.[role]||'';
+ m.cover=m.cover||{};m.cover[role]={rid:me,previousRid};
+ const logId=nid('l');
+ m.roles=m.roles||{};m.roles[role]=me;m.st=m.st||{};m.st[role]='Confirmado';
+ const log={rid:me,date:m.date,time:m.time,role:ROLES[role],type:'Cubrió',note:'Cubrió a '+rn(previousRid),mid,mr:role};
+ if(fb)return readerAction({
+  ['masses/'+mid+'/roles/'+role]:me,
+  ['masses/'+mid+'/st/'+role]:'Confirmado',
+  ['masses/'+mid+'/cover/'+role]:{rid:me,previousRid},
+  ['logs/'+logId]:log
+ },'¡Gracias! Quedaste asignado a este turno.');
+ S.logs=S.logs||{};S.logs[logId]=log;save('¡Gracias! Quedaste asignado a este turno');
+}
+function removeCover(mid,role){
+ if(!me||!S.readers[me])return toast('Primero elige quién eres arriba.');
+ const m=S.masses[mid];if(!m)return toast('Esta misa ya no está disponible.');
+ const coverage=m.cover?.[role];
+ const coveredLog=Object.values(S.logs||{}).find(l=>l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Cubrió');
+ const swapLog=Object.values(S.logs||{}).find(l=>l.mid==mid&&l.mr==role&&l.type=='Pidió cambio');
+ if((!coverage||coverage.rid!=me)&&!coveredLog)return toast('Solo puedes quitar una cobertura que hayas aceptado tú.');
+ const previousRid=coverage?.previousRid||swapLog?.rid||'';
+ if(!previousRid||!S.readers[previousRid])return toast('No se encontró al lector original.');
+ sure('¿Quitar tu cobertura y devolver este turno al lector original?',()=>{
+  const updates={
+   ['masses/'+mid+'/roles/'+role]:previousRid,
+   ['masses/'+mid+'/st/'+role]:'Busca Reemplazo',
+   ['masses/'+mid+'/cover/'+role]:null
+  };
+  if(!swapLog){
+   const swapId=nid('l');
+   updates['logs/'+swapId]={rid:previousRid,date:m.date,time:m.time,role:ROLES[role],type:'Pidió cambio',note:'Solicitud restaurada al quitar una cobertura',mid,mr:role};
+  }
+  for(const [id,l] of Object.entries(S.logs||{})){
+   if(l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Cubrió')updates['logs/'+id]=null;
+  }
+  if(fb)return readerAction(updates,'Cobertura quitada. El turno volvió a buscar reemplazo.');
+  m.roles[role]=previousRid;m.st[role]='Busca Reemplazo';delete m.cover[role];if(!Object.keys(m.cover).length)delete m.cover;
+  if(!swapLog){S.logs=S.logs||{};S.logs[nid('l')]={rid:previousRid,date:m.date,time:m.time,role:ROLES[role],type:'Pidió cambio',note:'Solicitud restaurada al quitar una cobertura',mid,mr:role}}
+  for(const [id,l] of Object.entries(S.logs||{}))if(l.mid==mid&&l.mr==role&&l.rid==me&&l.type=='Cubrió')delete S.logs[id];
+  save('Cobertura quitada. El turno volvió a buscar reemplazo.');
+ });
+}
 
 /* ---- Pestañas ---- */
 function tProfile(){
  const r=S.readers[me];if(!r)return`<div class="card"><h2>Bienvenido</h2><p>${Object.keys(S.readers).length?'Elige tu nombre arriba en <b>¿Quién eres?</b> para ver tu perfil y tus turnos.':'Aún no hay lectores registrados. Entra en <b>Modo Coordinador</b> y agrégalos en «Gestión de lectores».'}</p></div>`;
  const ym=today.slice(0,7),y=String(new Date().getFullYear());
- const nms=up().filter(m=>Object.keys(ROLES).some(k=>m.roles[k]==me)).slice(0,3);
+ const nms=up().filter(m=>Object.keys(ROLES).some(k=>m.roles[k]==me));
  const yrs=[...new Set([new Date().getFullYear(),...logsOf(me).map(l=>+l.date.slice(0,4))])].sort((a,b)=>b-a);
  const L=logsOf(me).filter(l=>l.date.startsWith(String(yr))&&(!mon||+l.date.slice(5,7)==mon)&&(flt=='Todos'||l.type==flt||(flt=='Leyó'&&l.type=='Cubrió'))).sort((a,b)=>b.date.localeCompare(a.date));
  let h=`<div class="card"><div class="flex gap-3 items-center">${av(r)}<div><h2>${esc(r.name)}</h2><div class="text-base">Institución: ${fdS(r.inst)}<br>${new Date().getFullYear()-+r.inst.slice(0,4)} años de servicio · ${r.active?bd('Leyó').replace('Leyó','Activo'):'Inactivo'}</div></div></div>
@@ -239,11 +285,28 @@ function tProfile(){
  <div class="grid grid-cols-4 gap-2 text-center mt-3"><button class="cnt" onclick="pf('Leyó',new Date().getMonth()+1)"><div class="big">${cnt(me,ym)}</div>Leyó este mes</button><button class="cnt" onclick="pf('Leyó',0)"><div class="big">${cnt(me,y)}</div>Leyó este año</button><button class="cnt" onclick="pf('Pidió cambio',0)"><div class="big">${cT(me,'Pidió cambio')}</div>Cambios</button><button class="cnt" onclick="pf('Faltó',0)"><div class="big">${cT(me,'Faltó')}</div>Faltas</button></div><p class="text-sm mt-2" style="opacity:.75">Toca un contador para ver los días de tu historial.</p></div>`;
  h+=`<div class="card"><h2>Próximo turno</h2>`;
  if(nms.length){for(const nm of nms){h+=`<div class="border-t pt-2 mt-2"><p><b>${fd(nm.date)}</b> · ${nm.time} h</p>`;for(const k in ROLES)if(nm.roles[k]==me){const s=nm.st[k]||'Pendiente',a=`'${nm.i}','${k}'`;
-  h+=`<p class="text-xl">${ROLES[k]} ${bd(s)}</p>`+(s=='Pendiente'?`<button class="btn" onclick="confirmT(${a})">Confirmar asistencia</button>`:s=='Confirmado'?`<div style="color:var(--d);font-weight:700">✓ Asistencia confirmada</div><button class="btn o s" onclick="unconfirmT(${a})">Deshacer</button>`:`<div>Estás buscando quién te cubra.</div><button class="btn o" onclick="cancelSwap(${a})">Cancelar solicitud</button>`)+(s!='Busca Reemplazo'?`<button class="btn o" onclick="reqSwap(${a})">Solicitar reemplazo</button>`:'');
+  h+=`<p class="text-xl">${ROLES[k]} ${bd(s)}</p>`+(s=='Pendiente'?`<button class="btn" onclick="confirmT(${a})">Confirmar asistencia</button>`:s=='Confirmado'?`<div style="color:var(--d);font-weight:700">✓ Asistencia confirmada</div>${nm.cover?.[k]?.rid==me||Object.values(S.logs||{}).some(l=>l.mid==nm.i&&l.mr==k&&l.rid==me&&l.type=='Cubrió')?`<button class="btn o s" onclick="removeCover('${nm.i}','${k}')">Quitar cobertura</button>`:`<button class="btn o s" onclick="unconfirmT(${a})">Deshacer confirmación</button>`}`:`<div>Estás buscando quién te cubra.</div><button class="btn o" onclick="cancelSwap(${a})">Cancelar solicitud</button><button class="btn o s" onclick="reqSwap(${a})">Solicitar reemplazo nuevamente</button>`)+(s!='Busca Reemplazo'?`<button class="btn o" onclick="reqSwap(${a})">Solicitar reemplazo</button>`:'');
   if(k=='mon'){const monPhoto=S.mons?.[nm.i]?.rid==me?S.mons[nm.i]:null,pages=monImages(monPhoto);h+=`<div class="mt-2 p-2 rounded-xl" style="background:var(--l)"><b>Fotos o escaneos de la monición</b>${pages.length?`<p class="text-sm">${pages.length} de 10 hojas guardadas</p><div class="mt-2">${pages.map((src,index)=>`<div class="border rounded-lg p-2 mb-2 bg-white"><img src="${esc(src)}" alt="Hoja ${index+1} de la monición" class="rounded-lg" style="width:100%;max-height:220px;object-fit:contain" onclick="zoom(this.src)"><div class="flex gap-1 mt-1"><label class="btn o s">Reemplazar hoja<input type="file" accept="image/*" capture="environment" hidden onchange="replaceMonPage(this,'${nm.i}',${index})"></label><button class="btn o s" onclick="removeMonPage('${nm.i}',${index})">Eliminar hoja</button></div></div>`).join('')}</div>`:''}<label class="btn o s block text-center mt-2">${pages.length?'Agregar páginas':'Subir páginas'}<input type="file" accept="image/*" multiple capture="environment" hidden onchange="upMon(this,'${nm.i}')"></label><p class="text-sm">Puedes seleccionar varias hojas (hasta 10 por misa). Las páginas nuevas se agregan sin borrar las anteriores.</p></div>`}}h+='</div>'}}
  else h+=`<p>No tienes turnos asignados próximamente.</p>`;
  h+=`</div>`;
- for(const m of up())for(const k in ROLES)if(m.st[k]=='Busca Reemplazo'&&m.roles[k]!=me)h+=`<div class="card" style="border-color:#d97706;background:#fff8ea"><h3>${esc(rn(m.roles[k]))} busca reemplazo</h3><p>${ROLES[k]} · ${fdS(m.date)} · ${m.time} h</p>${!fb||coord?`<button class="btn" onclick="cover('${m.i}','${k}')">Yo puedo cubrirlo</button>`:''}</div>`;
+ const coverageCards=[];
+ for(const m of mList()){
+  for(const k in ROLES){
+   const coverage=m.cover?.[k];
+   const coveredLog=Object.values(S.logs||{}).find(l=>l.mid==m.i&&l.mr==k&&l.rid==me&&l.type=='Cubrió');
+   if(m.roles?.[k]==me&&(coverage?.rid==me||coveredLog)){
+    coverageCards.push({m,k,log:coveredLog||coverage});
+   }
+  }
+ }
+ if(coverageCards.length){
+  h+=`<div class="card"><h2>Mis coberturas aceptadas</h2>`;
+  coverageCards.forEach(({m,k})=>{
+   h+=`<div class="border-t pt-2 mt-2"><b>${fd(m.date)} · ${m.time} h</b><p>${ROLES[k]}</p><button class="btn o" onclick="removeCover('${m.i}','${k}')">Quitar cobertura</button></div>`;
+  });
+  h+=`</div>`;
+ }
+ for(const m of up())for(const k in ROLES)if(m.st[k]=='Busca Reemplazo'&&m.roles[k]!=me)h+=`<div class="card" style="border-color:#d97706;background:#fff8ea"><h3>${esc(rn(m.roles[k]))} busca reemplazo</h3><p>${ROLES[k]} · ${fdS(m.date)} · ${m.time} h</p>${me?`<button class="btn" onclick="cover('${m.i}','${k}')">Yo puedo cubrirlo</button>`:''}</div>`;
  const base=logsOf(me).filter(l=>l.date.startsWith(String(yr))&&(!mon||+l.date.slice(5,7)==mon)),nn=t=>base.filter(l=>t=='Leyó'?(l.type=='Leyó'||l.type=='Cubrió'):l.type==t).length;
  h+=`<div class="card" id="hist"><h2>Mi historial</h2>
  <div class="flex gap-2"><select class="inp" aria-label="Año" onchange="yr=+this.value;render()">${yrs.map(y=>`<option ${y==yr?'selected':''}>${y}</option>`).join('')}</select>
@@ -258,6 +321,30 @@ function tRole(){
  let h=`<h2 class="mt-4">Rol dominical</h2>`;
  up().forEach(m=>{h+=`<div class="card"><h3>${fd(m.date)} · ${m.time} h</h3>`+Object.keys(ROLES).map(k=>`<div class="flex justify-between gap-2 border-t py-1"><span><b>${ROLES[k]}</b><br>${esc(rn(m.roles[k]))}</span>${bd(m.st[k]||'Pendiente')}</div>`).join('')+`</div>`});
  if(!up().length)h+=`<div class="card">Aún no hay misas programadas.</div>`;
+ h+=`<div class="card" id="history-date"><h2>Historial por fecha</h2><label for="history-date-input">Selecciona el día</label><input id="history-date-input" class="inp" type="date" value="${esc(historyDate)}" onchange="historyDate=this.value;render();setTimeout(()=>document.getElementById('history-date')?.scrollIntoView({behavior:'smooth'}),60)">`;
+ h+=`<h3 class="mt-3">${fd(historyDate)}</h3>`;
+ const dayMasses=mList().filter(m=>m.date==historyDate);
+ if(dayMasses.length){
+  dayMasses.forEach(m=>{
+   h+=`<div class="border-t mt-2 pt-2"><b>${m.time} h</b>`;
+   Object.keys(ROLES).forEach(k=>{
+    const rid=m.roles?.[k];
+    const record=Object.values(S.logs||{}).find(l=>l.mid==m.i&&l.mr==k);
+    const status=record?.type||(m.done?'Pendiente':'Sin registrar');
+    h+=`<div class="flex justify-between gap-2 py-1"><span>${ROLES[k]}<br><b>${esc(rn(rid))}</b></span>${bd(status)}</div>`;
+   });
+   h+=`</div>`;
+  });
+ }else{
+  h+=`<p>No hubo una misa programada en esta fecha.</p>`;
+ }
+ const dayLogs=Object.values(S.logs||{}).filter(l=>l.date==historyDate);
+ const manualLogs=dayLogs.filter(l=>!l.mid);
+ if(manualLogs.length){
+  h+=`<h3 class="mt-3">Registros manuales</h3>`;
+  manualLogs.forEach(l=>{h+=`<div class="border-t py-2"><b>${esc(rn(l.rid))}</b> · ${esc(l.role)} · ${esc(l.time||'')} h ${bd(l.type)}${l.note?`<br><span class="text-sm">${esc(l.note)}</span>`:''}</div>`});
+ }
+ h+=`</div>`;
  h+=`<h2 class="mt-6">Archivo de moniciones</h2>`;
  const ms=Object.values(S.mons).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
  h+=ms.map(n=>{const pages=monImages(n);return`<div class="card"><b>${fd(n.date)} · ${n.time} h</b><br>Subida por ${esc(rn(n.rid))}<p>${esc(n.note)}</p>${pages.length?`<p class="text-sm">${pages.length} hoja(s)</p>`+pages.map((src,index)=>`<img src="${esc(src)}" alt="Hoja ${index+1} de la monición" class="rounded-xl w-full mb-2" style="max-height:420px;object-fit:contain;background:#fff" onclick="zoom(this.src)">`).join(''):'<i class="text-sm">Sin foto</i>'}</div>`}).join('')||'<div class="card">Todavía no hay moniciones.</div>';
